@@ -1,0 +1,1 @@
+"""Sortie console / JSON / CSV."""

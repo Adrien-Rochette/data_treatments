@@ -1,0 +1,13 @@
+{
+  "bruteforce": {
+    "max_failures": 5,
+    "window_seconds": 60
+  },
+  "paths": {
+    "sources": ["data_input/sample"],
+    "generated": "data_input/generated",
+    "output": "data_output",
+    "blacklist": "config/blacklist.txt"
+  },
+  "levels": ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+}

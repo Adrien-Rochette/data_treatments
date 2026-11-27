@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+data_input/generated/*
+!data_input/generated/.gitkeep
+data_output/*
+!data_output/.gitkeep
