@@ -1,0 +1,1001 @@
+IDENTIFIANT,adresse_ip_source,SEVERITE,DATE,url,code_http,message
+bob,10.0.0.5,WARNING,2026-11-27T10:05:00Z,/admin,403,accès refusé
+diane,2001:db8::12,INFO,2026-11-27T10:05:03Z,/accueil,200,"{""temps_ms"": 42}"
+admin,192.168.1.21,WARNING,2026-11-27T10:05:20Z,/api/users,404,"{""temps_ms"": 639}"
+alice,192.168.1.14,CRITICAL,2026-11-27T10:05:31Z,/contact,404,page servie
+diane,192.168.1.8,WARNING,2026-11-27T10:05:50Z,/api/users,200,accès refusé
+admin,192.168.1.4,INFO,2026-11-27T10:05:52Z,/admin,404,"{""temps_ms"": 25}"
+bob,192.168.1.3,INFO,2026-11-27T10:05:56Z,/api/users,200,accès refusé
+guest,192.168.1.2,INFO,2026-11-27T10:06:02Z,/admin,200,"{""temps_ms"": 38}"
+bob,192.168.1.20,INFO,2026-11-27T10:06:14Z,/login,403,
+emma,192.168.1.27,ERROR,2026-11-27T10:06:16Z,/login,200,page servie
+alice,192.168.1.30,WARNING,2026-11-27T10:06:20Z,/contact,403,"délai dépassé, nouvel essai"
+guest,192.168.1.22,INFO,2026-11-27T10:06:36Z,/api/users,200,"délai dépassé, nouvel essai"
+guest,192.168.1.10,INFO,2026-11-27T10:06:37Z,/admin,200,"{""temps_ms"": 175}"
+diane,192.168.1.34,ERROR,2026-11-27T10:06:52Z,/accueil,200,"délai dépassé, nouvel essai"
+emma,192.168.1.7,INFO,2026-11-27T10:06:55Z,/contact,404,page servie
+emma,192.168.1.35,WARNING,2026-11-27T10:07:09Z,/login,301,"{""temps_ms"": 165}"
+bob,192.168.1.17,info,2026-11-27T10:07:26Z,/admin,200,"{""temps_ms"": 223}"
+root,192.168.1.31,INFO,2026-11-27T10:07:43Z,/admin,404,accès refusé
+admin,192.168.1.34,INFO,2026-11-27T10:07:57Z,/login,403,accès refusé
+root,192.168.1.25,INFO,2026-11-27T10:08:01Z,/accueil,403,page servie
+emma,192.168.1.3,ERROR,2026-11-27T10:08:13Z,/accueil,200,"{""temps_ms"": 204}"
+alice,192.168.1.28,INFO,2026-11-27T10:08:28Z,/contact,403,"{""temps_ms"": 76}"
+alice,192.168.1.25,INFO,2026-11-27T10:08:38Z,/admin,500,accès refusé
+farid,192.168.1.27,WARNING,2026-11-27T10:08:42Z,/api/users,301,page servie
+bob,192.168.1.7,INFO,2026-11-27T10:08:46Z,/login,200,"{""temps_ms"": 710}"
+root,192.168.1.4,WARNING,2026-11-27T10:08:47Z,/api/users,301,page servie
+   ,192.168.1.35,ERROR,2026-11-27T10:08:56Z,/login,301,page servie
+charlie,192.168.1.33,INFO,2026-11-27T10:09:04Z,/accueil,403,
+bob,192.168.1.24,INFO,2026-11-27T10:09:08Z,/login,200,"{""temps_ms"": 818}"
+charlie,192.168.1.20,INFO,2026-11-27T10:09:10Z,/api/users,301,
+bob,192.168.1.11,DEBUG,2026-11-27T10:09:20Z,/login,200,
+emma,192.168.1.12,ERROR,2026-11-27T10:09:37Z,/admin,301,page servie
+charlie,192.168.1.31,info,2026-11-27T10:09:56Z,/contact,301,accès refusé
+guest,192.168.1.5,INFO,2026-11-27T10:10:09Z,/login,404,"délai dépassé, nouvel essai"
+guest,192.168.1.23,WARNING,2026-11-27T10:10:21Z,/accueil,500,accès refusé
+diane,192.168.1.27,WARNING,2026-11-27T10:10:39Z,/accueil,200,
+charlie,192.168.1.8,INFO,2026-11-27T10:10:54Z,/contact,403,accès refusé
+admin,192.168.1.37,WARNING,2026-11-27T10:10:58Z,/contact,403,"délai dépassé, nouvel essai"
+charlie,192.168.1.2,INFO,2026-02-30T10:00:00,/api/users,403,accès refusé
+bob,192.168.1.24,INFO,2026-11-27T10:11:25Z,/accueil,500,"délai dépassé, nouvel essai"
+root,192.168.1.19,ERROR,2026-11-27T10:11:36Z,/accueil,403,page servie
+admin,192.168.1.18,INFO,2026-11-27T10:11:42Z,/admin,200,"délai dépassé, nouvel essai"
+root,192.168.1.20,INFO,2026-11-27T10:11:55Z,/login,200,"{""temps_ms"": 376}"
+admin,192.168.1.38,INFO,2026-11-27T10:12:13Z,/api/users,301,accès refusé
+guest,192.168.1.21,INFO,2026-11-27T10:12:29Z,/api/users,200,page servie
+guest,192.168.1.7,INFO,2026-11-27T10:12:42Z,/contact,403,accès refusé
+bob,192.168.1.21,INFO,2026-11-27T10:12:59Z,/contact,200,page servie
+bob,192.168.1.9,INFO,2026-11-27T10:13:01Z,/api/users,200,page servie
+farid,192.168.1.31,INFO,2026-11-27T10:13:04Z,/api/users,301,"délai dépassé, nouvel essai"
+emma,192.168.1.22,INFO,2026-11-27T10:13:11Z,/login,200,page servie
+farid,192.168.1.10,WARNING,2026-11-27T10:13:17Z,/contact,404,"délai dépassé, nouvel essai"
+emma,10.0.0.5,INFO,2026-11-27T10:13:28Z,/api/users,404,page servie
+bob,192.168.1.25,INFO,2026-11-27T10:13:46Z,/api/users,200,"délai dépassé, nouvel essai"
+charlie,192.168.1.22,CRITICAL,2026-11-27T10:13:49Z,/accueil,200,accès refusé
+bob,192.168.1.29,INFO,2026-11-27T10:14:01Z,/contact,301,page servie
+charlie,192.168.1.25,INFO,2026-11-27T10:14:17Z,/accueil,200,accès refusé
+emma,192.168.1.11,INFO,2026-11-27T10:14:28Z,/api/users,200,accès refusé
+alice,192.168.1.23,ERROR,2026-11-27T10:14:48Z,/contact,200,accès refusé
+bob,192.168.1.29,INFO,2026-11-27T10:14:54Z,/api/users,403,"{""temps_ms"": 591}"
+admin,192.168.1.16,CRITICAL,2026-11-27T10:15:05Z,/login,301,page servie
+bob,192.168.1.39,INFO,2026-11-27T10:15:23Z,/login,301,"délai dépassé, nouvel essai"
+admin,192.168.1.26,INFO,2026-11-27T10:15:29Z,/accueil,301,accès refusé
+admin,203.0.113.7,ERROR,2026-11-27T10:15:33Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T10:15:50Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T10:15:56Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T10:15:59Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T10:16:12Z,/login,401,échec de connexion
+root,192.168.1.2,INFO,2026-11-27T10:16:22Z,/admin,200,accès refusé
+bob,192.168.1.23,CRITICAL,2026-11-27T10:16:36Z,/accueil,500,accès refusé
+root,192.168.1.10,INFO,2026-11-27T10:16:39Z,/contact,403,"{""temps_ms"": 62}"
+guest,192.168.1.2,WARNING,2026-11-27T10:16:46Z,/contact,200,page servie
+alice,192.168.1.10,INFO,2026-11-27T10:17:02Z,/login,200,"{""temps_ms"": 818}"
+diane,2001:db8::12,INFO,2026-11-27T10:17:22Z,/login,404,
+guest,192.168.1.8,WARNING,2026-11-27T10:17:28Z,/admin,200,accès refusé
+farid,192.168.1.29,INFO,2026-11-27T10:17:38Z,/api/users,500,"{""temps_ms"": 307}"
+bob,192.168.1.32,INFO,2026-11-27T10:17:56Z,/login,200,"délai dépassé, nouvel essai"
+guest,192.168.1.8,INFO,2026-11-27T10:18:01Z,/admin,200,"délai dépassé, nouvel essai"
+alice,192.168.1.10,INFO,2026-11-27T10:18:20Z,/login,403,accès refusé
+farid,192.168.1.4,INFO,2026-11-27T10:18:25Z,/admin,404,
+bob,192.168.1.31,INFO,2026-11-27T10:18:31Z,/admin,500,page servie
+bob,192.168.1.28,ERROR,2026-11-27T10:18:48Z,/accueil,301,"{""temps_ms"": 305}"
+alice,192.168.1.15,INFO,2026-11-27T10:18:57Z,/login,403,accès refusé
+charlie,192.168.1.12,WARNING,2026-11-27T10:19:11Z,/login,200,"délai dépassé, nouvel essai"
+emma,10.0.0.8,INFO,2026-11-27T10:19:31Z,/admin,500,
+emma,192.168.1.6,INFO,2026-11-27T10:19:42Z,/login,200,
+charlie,192.168.1.21,ERROR,2026-11-27T10:20:01Z,/api/users,200,"{""temps_ms"": 13}"
+farid,192.168.1.5,INFO,2026-11-27T10:20:08Z,/api/users,500,"{""temps_ms"": 452}"
+root,192.168.1.3,INFO,2026-11-27T10:20:22Z,/admin,200,
+bob,2001:db8::12,INFO,2026-11-27T10:20:35Z,/accueil,301,accès refusé
+emma,192.168.1.16,INFO,2026-11-27T10:20:40Z,/api/users,403,"délai dépassé, nouvel essai"
+admin,192.168.1.17,INFO,2026-11-27T10:20:57Z,/api/users,404,accès refusé
+admin,192.168.1.29,INFO,2026-11-27T10:21:17Z,/login,301,page servie
+diane,192.168.1.16,INFO,2026-11-27T10:21:24Z,/accueil,403,"{""temps_ms"": 557}"
+admin,192.168.1.29,INFO,2026-11-27T10:21:26Z,/accueil,200,page servie
+root,192.168.1.39,INFO,2026-11-27T10:21:43Z,/admin,200,"{""temps_ms"": 26}"
+alice,192.168.1.10,INFO,2026-11-27T10:21:59Z,/admin,403,
+emma,192.168.1.8,INFO,2026-11-27T10:22:04Z,/admin,301,accès refusé
+emma,192.168.1.34,INFO,2026-11-27T10:22:06Z,/contact,200,page servie
+farid,192.168.1.8,INFO,2026-11-27T10:22:10Z,/api/users,500,page servie
+charlie,192.168.1.3,INFO,2026-11-27T10:22:27Z,/accueil,200,
+bob,192.168.1.36,INFO,2026-11-27T10:22:29Z,/login,301,accès refusé
+alice,192.168.1.3,INFO,2026-11-27T10:22:35Z,/api/users,404,page servie
+alice,192.168.1.17,INFO,2026-11-27T10:22:36Z,/admin,301,page servie
+bob,192.168.1.17,INFO,2026-11-27T10:22:40Z,/accueil,404,"{""temps_ms"": 416}"
+emma,192.168.1.39,INFO,2026-11-27T10:22:57Z,/contact,403,"délai dépassé, nouvel essai"
+charlie,192.168.1.29,INFO,2026-11-27T10:23:02Z,/accueil,403,
+admin,10.0.0.5,CRITICAL,2026-11-27T10:23:17Z,/login,200,
+farid,192.168.1.11,INFO,2026-11-27T10:23:22Z,/admin,404,
+root,192.168.1.32,INFO,2026-11-27T10:23:31Z,/api/users,500,page servie
+admin,10.0.0.8,WARNING,2026-11-27T10:23:33Z,/accueil,403,
+emma,192.168.1.17,INFO,2026-11-27T10:23:42Z,/contact,500,"délai dépassé, nouvel essai"
+guest,192.168.1.36,INFO,2026-11-27T10:23:50Z,/api/users,301,
+admin,192.168.1.9,INFO,2026-11-27T10:23:58Z,/contact,301,"délai dépassé, nouvel essai"
+farid,192.168.1.37,INFO,2026-11-27T10:24:13Z,/admin,301,"délai dépassé, nouvel essai"
+admin,192.168.1.18,ERROR,2026-11-27T10:24:19Z,/login,200,page servie
+alice,192.168.1.27,INFO,2026-11-27T10:24:30Z,/accueil,200,page servie
+farid,192.168.1.27,INFO,2026-11-27T10:24:41Z,/api/users,500,
+root,192.168.1.27,INFO,2026-11-27T10:25:01Z,/accueil,403,page servie
+emma,192.168.1.33,INFO,2026-11-27T10:25:02Z,/accueil,200,"délai dépassé, nouvel essai"
+alice,192.168.1.32,INFO,2026-11-27T10:25:22Z,/admin,404,page servie
+farid,192.168.1.21,WARNING,2026-11-27T10:25:28Z,/contact,404,"délai dépassé, nouvel essai"
+bob,192.168.1.34,INFO,2026-11-27T10:25:37Z,/api/users,500,accès refusé
+guest,10.0.0.8,INFO,2026-11-27T10:25:45Z,/admin,301,page servie
+diane,192.168.1.34,error,2026-11-27T10:26:04Z,/login,404,accès refusé
+charlie,192.168.1.33,INFO,2026-11-27T10:26:11Z,/admin,200,accès refusé
+bob,192.168.1.31,WARNING,2026-11-27T10:26:12Z,/admin,200,
+alice,192.168.1.25,ERROR,2026-11-27T10:26:13Z,/contact,200,"délai dépassé, nouvel essai"
+bob,192.168.1.31,INFO,2026-11-27T10:26:17Z,/login,404,page servie
+root,192.168.1.36,INFO,2026-11-27T10:26:22Z,/contact,404,page servie
+alice,192.168.1.37,ERROR,2026-11-27T10:26:32Z,/login,200,
+root,192.168.1.14,ERROR,2026-11-27T10:26:42Z,/login,500,accès refusé
+farid,2001:db8::12,INFO,2026-11-27T10:26:50Z,/accueil,500,accès refusé
+alice,192.168.1.22,INFO,2026-11-27T10:26:58Z,/accueil,403,
+farid,192.168.1.10,CRITICAL,2026-11-27T10:27:03Z,/admin,200,"{""temps_ms"": 567}"
+farid,2001:db8::12,INFO,2026-11-27T10:27:04Z,/contact,500,accès refusé
+admin,192.168.1.24,INFO,2026-11-27T10:27:20Z,/accueil,404,"{""temps_ms"": 155}"
+bob,192.168.1.11,INFO,2026-11-27T10:27:21Z,/admin,200,
+charlie,192.168.1.7,CRITICAL,2026-11-27T10:27:39Z,/admin,500,"{""temps_ms"": 343}"
+admin,192.168.1.15,INFO,2026-11-27T10:27:45Z,/api/users,301,
+charlie,192.168.1.35,CRITICAL,2026-11-27T10:27:57Z,/accueil,200,"délai dépassé, nouvel essai"
+admin,192.168.1.16,INFO,2026-11-27T10:28:02Z,/accueil,200,
+charlie,192.168.1.14,INFO,2026-11-27T10:28:22Z,/accueil,403,accès refusé
+diane,192.168.1.17,INFO,2026-11-27T10:28:39Z,/login,200,accès refusé
+farid,192.168.1.8,INFO,2026-11-27T10:28:41Z,/api/users,200,accès refusé
+admin,192.168.1.16,INFO,2026-11-27T10:28:52Z,/admin,404,accès refusé
+charlie,192.168.1.8,INFO,2026-11-27T10:29:05Z,/login,200,"délai dépassé, nouvel essai"
+bob,192.168.1,info,2026-11-27T10:29:06Z,/login,500,accès refusé
+emma,192.168.1.18,INFO,2026-11-27T10:29:15Z,/api/users,200,"délai dépassé, nouvel essai"
+root,192.168.1.26,WARNING,2026-11-27T10:29:31Z,/admin,404,"délai dépassé, nouvel essai"
+root,192.168.1.35,INFO,2026-11-27T10:29:41Z,/contact,200,"{""temps_ms"": 577}"
+admin,192.168.1.39,INFO,2026-11-27T10:29:50Z,/contact,403,
+charlie,192.168.1.15,INFO,2026-11-27T10:29:59Z,/admin,200,accès refusé
+diane,192.168.1.34,INFO,2026-11-27T10:30:16Z,/accueil,200,"délai dépassé, nouvel essai"
+guest,192.168.1.7,WARNING,2026-11-27T10:30:21Z,/admin,500,"{""temps_ms"": 567}"
+guest,192.168.1.4,ERROR,2026-11-27T10:30:35Z,/api/users,200,"délai dépassé, nouvel essai"
+diane,192.168.1.38,CRITICAL,2026-11-27T10:30:43Z,/api/users,403,
+charlie,192.168.1.3,INFO,2026-11-27T10:30:52Z,/contact,404,"{""temps_ms"": 53}"
+diane,192.168.1.37,INFO,2026-11-27T10:31:08Z,/accueil,301,accès refusé
+alice,192.168.1.15,INFO,2026-11-27T10:31:23Z,/login,200,
+alice,192.168.1.22,INFO,2026-11-27T10:31:32Z,/admin,301,"délai dépassé, nouvel essai"
+admin,192.168.1.20,INFO,2026-11-27T10:31:37Z,/accueil,301,"{""temps_ms"": 853}"
+charlie,192.168.1.3,INFO,2026-11-27T10:31:55Z,/contact,500,"délai dépassé, nouvel essai"
+farid,192.168.1.8,WARNING,2026-11-27T10:32:09Z,/accueil,404,
+charlie,192.168.1.3,INFO,2026-11-27T10:32:10Z,/contact,200,page servie
+admin,2001:db8::12,INFO,2026-11-27T10:32:14Z,/admin,200,
+guest,192.168.1.4,INFO,2026-11-27T10:32:28Z,/contact,200,accès refusé
+charlie,10.0.0.8,error,2026-11-27T10:32:36Z,/accueil,403,accès refusé
+farid,192.168.1.7,ERROR,2026-11-27T10:32:46Z,/admin,403,accès refusé
+farid,192.168.1.33,INFO,2026-11-27T10:32:50Z,/login,200,"{""temps_ms"": 4}"
+emma,192.168.1.25
+guest,192.168.1.10,INFO,2026-11-27T10:33:14Z,/contact,301,"délai dépassé, nouvel essai"
+guest,192.168.1.13,INFO,2026-11-27T10:33:18Z,/contact,404,"{""temps_ms"": 136}"
+bob,10.0.0.5,info,2026-11-27T10:33:33Z,/login,200,page servie,valeur_en_trop
+charlie,192.168.1.29,ERROR,2026-11-27T10:33:50Z,/api/users,200,accès refusé
+emma,192.168.1.32,WARNING,2026-11-27T10:33:58Z,/accueil,200,accès refusé
+,192.168.1.30,ERROR,2026-11-27T10:34:08Z,/admin,200,"{""temps_ms"": 860}"
+bob,192.168.1.26,INFO,2026-11-27T10:34:09Z,/contact,301,
+alice,192.168.1.13,,2026-11-27T10:34:10Z,/admin,500,"{""temps_ms"": 232}"
+guest,192.168.1.19,INFO,2026-11-27T10:34:27Z,/admin,500,page servie
+bob,192.168.1.13,INFO,2026-11-27T10:34:34Z,/accueil,404,"délai dépassé, nouvel essai"
+alice,192.168.1.39,INFO,2026-11-27T10:34:49Z,/admin,500,page servie
+diane,192.168.1.19,WARNING,2026-11-27T10:34:52Z,/accueil,200,"{""temps_ms"": 199}"
+emma,192.168.1.33,CRITICAL,2026-11-27T10:35:06Z,/contact,200,page servie
+diane,192.168.1.39,CRITICAL,2026-11-27T10:35:19Z,/login,301,"délai dépassé, nouvel essai"
+farid,192.168.1.5,INFO,32/13/2026 25:61:00,/admin,500,"délai dépassé, nouvel essai"
+admin,192.168.1.19,INFO,2026-11-27T10:35:49Z,/login,200,accès refusé
+bob,192.168.1.3,INFO,2026-11-27T10:35:57Z,/login,301,"{""temps_ms"": 597}"
+alice,192.168.1,ERROR,2026-11-27T10:36:02Z,/api/users,403,accès refusé
+farid,192.168.1.7,WARNING,2026-11-27T10:36:18Z,/contact
+diane,192.168.1.2,INFO,2026-11-27T10:36:28Z,/accueil,500,accès refusé
+guest,192.168.1.33,INFO,2026-11-27T10:36:44Z,/accueil,200,"délai dépassé, nouvel essai"
+guest,192.168.1.15,WARNING,2026-11-27T10:37:01Z,/login,403,accès refusé
+charlie,192.168.1.21,INFO,2026-11-27T10:37:19Z,/contact,500,
+alice,192.168.1.23,WARNING,2026-11-27T10:37:25Z,/contact,200,"délai dépassé, nouvel essai",valeur_en_trop
+charlie,192.168.1.6,INFO,2026-11-27T10:37:36Z,/api/users,404,"{""temps_ms"": 330}"
+alice,192.168.1.14,info,2026-11-27T10:37:43Z,/login,301,accès refusé
+admin,192.168.1.6,INFO,2026-11-27T10:37:45Z,/admin,200,page servie
+root,192.168.1.19,INFO,2026-11-27T10:37:56Z,/api/users,403,
+bob,192.168.1.28,ERROR,2026-11-27T10:37:57Z,/login,500,page servie
+alice,192.168.1.18,INFO,2026-11-27T10:38:11Z,/contact,404,accès refusé
+bob,192.168.1.37,INFO,2026-11-27T10:38:18Z,/api/users,200,page servie
+charlie,192.168.1.11,INFO,2026-11-27T10:38:28Z,/contact,500,
+emma,192.168.1.38,INFO,2026-11-27T10:38:37Z,/contact,301,"délai dépassé, nouvel essai"
+admin,192.168.1.7,CRITICAL,2026-11-27T10:38:40Z,/accueil,200,"délai dépassé, nouvel essai"
+bob,192.168.1.28,INFO,2026-11-27T10:38:59Z,/api/users,500,"{""temps_ms"": 495}"
+root,192.168.1.36,INFO,2026-11-27T10:39:17Z,/admin,403,"{""temps_ms"": 849}"
+charlie,192.168.1.18,WARNING,2026-11-27T10:39:18Z,/accueil,404,page servie
+diane,192.168.1.29,WARNING,2026-11-27T10:39:31Z,/login,301,"{""temps_ms"": 278}"
+charlie,192.168.1.20,info,2026-11-27T10:39:40Z,/admin,200,page servie
+diane,192.168.1.23,ERROR,2026-11-27T10:39:59Z,/accueil,200,accès refusé
+bob,192.168.1.26,INFO,2026-11-27T10:40:13Z,/login,200,"délai dépassé, nouvel essai"
+farid,192.168.1.6,INFO,2026-11-27T10:40:27Z,/contact,404,"délai dépassé, nouvel essai"
+admin,198.51.100.23,ERROR,2026-11-27T10:40:40Z,/login,401,échec de connexion
+admin,198.51.100.23,ERROR,2026-11-27T10:40:56Z,/login,401,échec de connexion
+admin,198.51.100.23,ERROR,2026-11-27T10:41:05Z,/login,401,échec de connexion
+admin,198.51.100.23,ERROR,2026-11-27T10:41:25Z,/login,401,échec de connexion
+admin,198.51.100.23,ERROR,2026-11-27T10:41:33Z,/login,401,échec de connexion
+admin,198.51.100.23,ERROR,2026-11-27T10:41:47Z,/login,401,échec de connexion
+admin,198.51.100.23,ERROR,2026-11-27T10:42:02Z,/login,401,échec de connexion
+root,2001:db8::12,INFO,2026-11-27T10:42:10Z,/login,200,
+emma,192.168.1.22,INFO,2026-11-27T10:42:19Z,/login,200,"{""temps_ms"": 86}"
+charlie,192.168.1.23,INFO,2026-11-27T10:42:25Z,/admin,500,"{""temps_ms"": 644}"
+guest,192.168.1.18,INFO,2026-11-27T10:42:29Z,/admin,500,accès refusé
+emma,192.168.1.35,INFO,2026-11-27T10:42:33Z,/contact,200,accès refusé
+root,192.168.1.3,ERROR,2026-11-27T10:42:48Z,/login,200,
+guest,192.168.1.28,INFO,2026-11-27T10:42:59Z,/api/users,200,"délai dépassé, nouvel essai"
+charlie,192.168.1.25,INFO,2026-11-27T10:43:01Z,/contact,500,accès refusé
+admin,192.168.1.23,INFO,2026-11-27T10:43:20Z,/admin,500,page servie
+diane,2001:db8::12,info,2026-11-27T10:43:39Z,/contact,404,"délai dépassé, nouvel essai"
+guest,192.168.1.14,CRITICAL,2026-11-27T10:43:40Z,/api/users,200,accès refusé
+emma,192.168.1.28,INFO,2026-11-27T10:44:00Z,/accueil,404,
+alice,192.168.1.26,WARNING,2026-11-27T10:44:15Z,/admin,200,"{""temps_ms"": 688}"
+diane,192.168.1.23,INFO,2026-11-27T10:44:30Z,/accueil,200,"{""temps_ms"": 445}"
+diane,192.168.1.26,INFO,2026-11-27T10:44:34Z,/admin,500,accès refusé
+charlie,192.168.1.37,INFO,2026-11-27T10:44:37Z,/admin,200,"délai dépassé, nouvel essai"
+emma,192.168.1.13,INFO,2026-11-27T10:44:49Z,/api/users,403,"{""temps_ms"": 604}"
+guest,192.168.1.36,INFO,2026-11-27T10:44:50Z,/admin,500,accès refusé
+admin,192.168.1.20,INFO,2026-11-27T10:45:04Z,/accueil,301,"délai dépassé, nouvel essai"
+emma,192.168.1.23,INFO,2026-11-27T10:45:09Z,/admin,403,"délai dépassé, nouvel essai"
+farid,192.168.1.4,WARNING,2026-11-27T10:45:29Z,/login,500,"{""temps_ms"": 763}"
+root,192.168.1.31,INFO,2026-11-27T10:45:32Z,/admin,200,page servie
+   ,10.0.0.8,INFO,2026-11-27T10:45:45Z,/contact,301,"délai dépassé, nouvel essai"
+guest,10.0.0.8,INFO,2026-11-27T10:45:50Z,/admin,404,"{""temps_ms"": 217}"
+alice,192.168.1.28,INFO,2026-11-27T10:45:52Z,/login,200,"délai dépassé, nouvel essai"
+alice,192.168.1.3,INFO,2026-11-27T10:45:57Z,/admin,500,page servie
+bob,192.168.1.9,INFO,2026-11-27T10:46:02Z,/admin,200,"{""temps_ms"": 352}"
+farid,192.168.1.4,INFO,2026-11-27T10:46:10Z,/contact,200,"{""temps_ms"": 342}"
+emma,192.168.1.17,INFO,2026-11-27T10:46:27Z,/admin,500,"délai dépassé, nouvel essai"
+guest,192.168.1.34,INFO,2026-11-27T10:46:29Z,/contact,200,
+bob,192.168.1.24,INFO,2026-11-27T10:46:37Z,/accueil,500,"{""temps_ms"": 444}"
+admin,192.168.1.23,DEBUG,2026-11-27T10:46:45Z,/admin,301,"{""temps_ms"": 815}"
+alice,192.168.1.32,INFO,2026-11-27T10:46:50Z,/contact,301,"délai dépassé, nouvel essai"
+charlie,10.0.0.8,INFO,2026-11-27T10:47:00Z,/login,200,"{""temps_ms"": 69}"
+admin,192.168.1.9,INFO,2026-11-27T10:47:01Z,/accueil,200,accès refusé
+farid,192.168.1.11,INFO,2026-11-27T10:47:13Z,/accueil,200,accès refusé
+emma,192.168.1.39,INFO,2026-02-30T10:00:00,/api/users,500,page servie
+charlie,192.168.1.39,INFO,2026-11-27T10:47:29Z,/login,404,page servie
+root,192.168.1.23,INFO,2026-11-27T10:47:35Z,/api/users,500,"{""temps_ms"": 213}"
+farid,192.168.1.34,info,2026-11-27T10:47:38Z,/admin,404,page servie
+root,192.168.1.34,INFO,2026-11-27T10:47:48Z,/api/users,404,
+emma,192.168.1.18,ERROR,2026-11-27T10:47:54Z,/accueil,500,accès refusé
+admin,192.168.1.9,CRITICAL,2026-11-27T10:48:07Z,/api/users,301,page servie
+root,192.168.1.4,INFO,2026-11-27T10:48:18Z,/accueil,500,"délai dépassé, nouvel essai"
+charlie,192.168.1.9,ERROR,2026-11-27T10:48:23Z,/api/users,403,"délai dépassé, nouvel essai"
+root,192.168.1.4,ERROR,2026-11-27T10:48:24Z,/admin,301,"délai dépassé, nouvel essai"
+diane,192.168.1.37,WARNING,2026-11-27T10:48:25Z,/admin,404,"{""temps_ms"": 538}"
+charlie,192.168.1.15,INFO,2026-11-27T10:48:35Z,/admin,500,"délai dépassé, nouvel essai"
+charlie,192.168.1.33,INFO,2026-11-27T10:48:38Z,/contact,200,
+guest,192.168.1.18,INFO,2026-11-27T10:48:49Z,/accueil,200,page servie
+emma,999.12.0.1,INFO,2026-11-27T10:48:57Z,/contact,403,"délai dépassé, nouvel essai"
+alice,192.168.1.37,WARNING,2026-11-27T10:49:12Z,/admin,301,
+farid,192.168.1.19,INFO,2026-11-27T10:49:22Z,/contact,301,"{""temps_ms"": 313}"
+farid,192.168.1.34,ERROR,2026-11-27T10:49:31Z,/contact,500,accès refusé
+charlie,192.168.1.21,INFO,2026-11-27T10:49:34Z,/login,200,
+root,192.168.1.20,INFO,2026-11-27T10:49:43Z,/contact,500,page servie
+bob,10.0.0.5,INFO,2026-11-27T10:49:53Z,/contact,200,
+alice,192.168.1.3,CRITICAL,2026-11-27T10:50:07Z,/admin,200,"délai dépassé, nouvel essai"
+emma,192.168.1.31,INFO,2026-11-27T10:50:25Z,/api/users,200,
+diane,192.168.1.32,WARNING,2026-11-27T10:50:41Z,/contact,301,
+diane,192.168.1.9,ERROR,2026-11-27T10:51:01Z,/admin,301,"délai dépassé, nouvel essai"
+admin,192.168.1.22,WARNING,2026-11-27T10:51:07Z,/api/users,200,"{""temps_ms"": 309}"
+guest,192.168.1.18,info,2026-11-27T10:51:15Z,/accueil,200,page servie
+admin,192.168.1.29,INFO,2026-11-27T10:51:25Z,/contact,200,
+root,192.168.1.13,INFO,2026-11-27T10:51:41Z,/contact,403,"{""temps_ms"": 64}"
+admin,192.168.1.21,INFO,2026-11-27T10:51:44Z,/admin,404,"délai dépassé, nouvel essai"
+bob,192.168.1.14,INFO,2026-11-27T10:51:47Z,/accueil,301,accès refusé
+bob,192.168.1.24,INFO,2026-11-27T10:52:07Z,/contact,301,"{""temps_ms"": 284}"
+alice,192.168.1.32,ERROR,2026-11-27T10:52:14Z,/admin,403,"délai dépassé, nouvel essai"
+admin,192.168.1.25,INFO,2026-11-27T10:52:30Z,/api/users
+diane,192.168.1.27,INFO,2026-11-27T10:52:44Z,/admin,301,
+farid,10.0.0.5,INFO,2026-11-27T10:52:51Z,/accueil,500,accès refusé
+charlie,192.168.1.31,INFO,2026-11-27T10:53:10Z,/accueil,403,"{""temps_ms"": 328}"
+emma,192.168.1.18,INFO,2026-11-27T10:53:26Z,/api/users,301,accès refusé
+emma,192.168.1.36,WARNING,2026-11-27T10:53:39Z,/contact,200,page servie
+farid,192.168.1.21,INFO,2026-11-27T10:53:40Z,/login,500,page servie
+diane,2001:db8::12,INFO,2026-11-27T10:53:49Z,/api/users,301,page servie
+root,192.168.1.27,INFO,2026-11-27T10:53:53Z,/contact,301,accès refusé
+alice,2001:db8::12,INFO,2026-11-27T10:54:03Z,/admin,200,"{""temps_ms"": 3}"
+charlie,192.168.1.34,ERROR,2026-11-27T10:54:10Z,/api/users,200,"délai dépassé, nouvel essai"
+admin,192.168.1.19,INFO,2026-11-27T10:54:18Z,/admin,404,accès refusé,valeur_en_trop
+admin,192.168.1.27,CRITICAL,2026-11-27T10:54:28Z,/admin,500,"délai dépassé, nouvel essai"
+emma,192.168.1.13,INFO,2026-11-27T10:54:44Z,/admin,200,"{""temps_ms"": 829}"
+admin,192.168.1.33,INFO,2026-11-27T10:55:02Z,/admin,301,accès refusé
+farid,2001:db8::12,INFO,2026-11-27T10:55:07Z,/accueil,403,accès refusé
+emma,192.168.1.13,ERROR,2026-11-27T10:55:14Z,/contact,403,"délai dépassé, nouvel essai"
+admin,192.168.1.12,INFO,2026-11-27T10:55:20Z,/login,500,"{""temps_ms"": 809}"
+charlie,192.168.1.6,INFO,2026-11-27T10:55:31Z,/api/users,200,
+guest,192.168.1.26,WARNING,2026-11-27T10:55:35Z,/api/users,200,page servie
+bob,192.168.1.12,INFO,2026-11-27T10:55:48Z,/contact,200,"délai dépassé, nouvel essai"
+charlie,192.168.1.15,CRITICAL,2026-11-27T10:55:57Z,/login,404,page servie
+emma,192.168.1.33,INFO,2026-11-27T10:56:00Z,/accueil,301,page servie
+alice,192.168.1.18,INFO,2026-11-27T10:56:09Z,/login,200,"délai dépassé, nouvel essai"
+bob,10.0.0.5,INFO,2026-11-27T10:56:16Z,/api/users,403,
+farid,192.168.1.20,INFO,2026-11-27T10:56:20Z,/contact,200,accès refusé
+charlie,192.168.1.28,ERROR,2026-11-27T10:56:26Z,/contact,200,"délai dépassé, nouvel essai"
+bob,10.0.0.8,INFO,2026-11-27T10:56:37Z,/login,200,
+admin,2001:db8::12,INFO,2026-11-27T10:56:48Z,/admin,200,"délai dépassé, nouvel essai"
+alice,192.168.1.19,INFO,2026-11-27T10:57:08Z,/api/users,404,page servie
+diane,192.168.1.25,INFO,2026-11-27T10:57:26Z,/api/users,301,
+charlie,192.168.1.8,INFO,2026-11-27T10:57:32Z,/admin,403,
+root,192.168.1.21,INFO,2026-11-27T10:57:40Z,/contact,200,
+charlie,192.168.1.22,INFO,2026-11-27T10:57:42Z,/login,200,"délai dépassé, nouvel essai"
+diane,192.168.1.21,CRITICAL,2026-11-27T10:57:48Z,/admin,404,page servie
+diane,192.168.1.35,ERROR,2026-11-27T10:58:08Z,/admin,500,
+   ,192.168.1.23,INFO,2026-11-27T10:58:19Z,/api/users,200,"délai dépassé, nouvel essai"
+emma,192.168.1.15,WARNING,2026-11-27T10:58:20Z,/accueil,403,"{""temps_ms"": 223}"
+charlie,192.168.1.25,INFO,2026-11-27T10:58:36Z,/login,404,"{""temps_ms"": 576}"
+diane,192.168.1.23,INFO,2026-11-27T10:58:43Z,/admin,200,accès refusé
+bob,192.168.1.36,INFO,2026-11-27T10:58:53Z,/contact,200,"{""temps_ms"": 159}"
+alice,2001:db8::12,INFO,2026-11-27T10:59:08Z,/api/users,403,"{""temps_ms"": 589}"
+diane,2001:db8::12,DEBUG,2026-11-27T10:59:17Z,/admin,200,"délai dépassé, nouvel essai"
+charlie,2001:db8::12,INFO,2026-11-27T10:59:22Z,/api/users,500,accès refusé
+farid,192.168.1.15,INFO,2026-11-27T10:59:36Z,/accueil,200,page servie
+admin,192.168.1.30,info,2026-11-27T10:59:49Z,/admin,301,"{""temps_ms"": 438}"
+guest,192.168.1.13,CRITICAL,2026-11-27T11:00:03Z,/accueil,500,
+root,192.168.1.19,INFO,2026-11-27T11:00:11Z,/login,403,page servie
+admin,192.168.1.15,ERROR,2026-11-27T11:00:25Z,/accueil,301,page servie
+admin,192.168.1.7,INFO,2026-11-27T11:00:35Z,/admin,500,accès refusé
+diane,192.168.1.28,INFO,2026-11-27T11:00:50Z,/admin,404,
+admin,192.168.1.32,INFO,2026-11-27T11:00:59Z,/admin,500,"{""temps_ms"": 133}"
+emma,192.168.1.4,INFO,,/api/users,404,accès refusé
+guest,192.168.1.34,INFO,2026-11-27T11:01:22Z,/login,404,"délai dépassé, nouvel essai"
+bob,192.168.1.30,INFO,2026-11-27T11:01:29Z,/login,200,
+bob,192.168.1.25,CRITICAL,2026-11-27T11:01:30Z,/api/users,200,"{""temps_ms"": 555}"
+farid,10.0.0.5,WARNING,2026-11-27T11:01:36Z,/api/users,403,"délai dépassé, nouvel essai"
+farid,192.168.1.31,WARNING,2026-11-27T11:01:56Z,/contact,403,page servie
+bob,localhost,INFO,2026-11-27T11:02:07Z,/api/users,404,"délai dépassé, nouvel essai"
+bob,192.168.1.39,INFO,2026-11-27T11:02:17Z,/accueil,403,"délai dépassé, nouvel essai"
+root,2001:db8::12,INFO,2026-11-27T11:02:25Z,/login,403,page servie
+emma,192.168.1.11,INFO,2026-11-27T11:02:28Z,/admin,301,
+bob,192.168.1.28,info,2026-11-27T11:02:42Z,/login,200,"{""temps_ms"": 210}"
+emma,192.168.1.12,INFO,2026-11-27T11:02:43Z,/contact,200,"délai dépassé, nouvel essai"
+diane,192.168.1.37,INFO,2026-11-27T11:02:55Z,/contact,500,
+farid,192.168.1.23,INFO,2026-11-27T11:03:12Z,/login,200,"{""temps_ms"": 445}"
+bob,192.168.1.20,info,2026-11-27T11:03:20Z,/login,301,"délai dépassé, nouvel essai"
+farid,192.168.1.24,INFO,2026-11-27T11:03:24Z,/api/users,200,accès refusé
+farid,2001:db8::12,INFO,2026-11-27T11:03:37Z,/accueil,200,
+charlie,192.168.1.5,INFO,2026-11-27T11:03:43Z,/admin,200,
+alice,192.168.1.21,INFO,2026-11-27T11:03:55Z,/api/users,200,"{""temps_ms"": 433}"
+bob,192.168.1.4,WARNING,2026-11-27T11:04:01Z,/login,403,"délai dépassé, nouvel essai"
+bob,192.168.1.16,INFO,2026-11-27T11:04:17Z,/api/users,200,"délai dépassé, nouvel essai"
+alice,192.168.1.33,INFO,2026-11-27T11:04:18Z,/login,301,
+admin,45.155.205.99,ERROR,2026-11-27T11:04:32Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T11:04:33Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T11:04:41Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T11:04:43Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T11:04:46Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T11:05:02Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T11:05:03Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T11:05:12Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T11:05:32Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T11:05:48Z,/login,401,échec de connexion
+diane,192.168.1.29,INFO,2026-11-27T11:05:57Z,/admin,404,
+bob,192.168.1.14,INFO,2026-11-27T11:06:17Z,/contact,403,page servie
+guest,192.168.1.19,WARNING,2026-11-27T11:06:21Z,/contact,500,"{""temps_ms"": 18}"
+bob,192.168.1.34,INFO,2026-11-27T11:06:30Z,/api/users,200,"délai dépassé, nouvel essai"
+alice,192.168.1.28,INFO,2026-11-27T11:06:44Z,/accueil,200,page servie
+charlie,192.168.1.12,INFO,2026-11-27T11:06:49Z,/contact,500,accès refusé
+alice,192.168.1.14,INFO,2026-11-27T11:07:08Z,/admin,404,
+charlie,192.168.1.16,INFO,2026-11-27T11:07:15Z,/api/users,200,"délai dépassé, nouvel essai"
+charlie,192.168.1.18,INFO,2026-11-27T11:07:19Z,/login,301,"{""temps_ms"": 311}"
+farid,192.168.1.7,ERROR,2026-11-27T11:07:31Z,/api/users,403,
+admin,10.0.0.8,WARNING,2026-11-27T11:07:47Z,/accueil,500,
+diane,192.168.1.6,error
+farid,192.168.1.25,INFO,2026-11-27T11:08:05Z,/accueil,200,accès refusé
+bob,192.168.1.23,WARNING,2026-11-27T11:08:10Z,/accueil,404,"délai dépassé, nouvel essai"
+bob,192.168.1.34,WARNING,2026-11-27T11:08:30Z,/login,301,page servie,valeur_en_trop
+farid,192.168.1.37,INFO,2026-11-27T11:08:50Z,/login,301,"{""temps_ms"": 467}"
+farid,192.168.1.6,INFO,2026-11-27T11:08:54Z,/accueil,301,accès refusé
+diane,192.168.1.7,warning,2026-11-27T11:09:06Z,/admin,200,"{""temps_ms"": 500}"
+charlie,192.168.1.34,INFO,2026-11-27T11:09:23Z,/login,500,
+admin,192.168.1.36,INFO,2026-11-27T11:09:27Z,/login,200,
+   ,192.168.1.30,info,2026-11-27T11:09:29Z,/admin,301,"{""temps_ms"": 598}"
+root,192.168.1.19,WARNING,2026-11-27T11:09:47Z,/accueil,200,accès refusé
+admin,192.168.1.14,DEBUG,2026-11-27T11:09:50Z,/api/users,200,
+bob,192.168.1.29,info,2026-11-27T11:09:56Z,/api/users,200,"{""temps_ms"": 343}"
+root,192.168.1.25,INFO,2026-02-30T10:00:00,/api/users,200,page servie
+root,192.168.1.8,ERROR,2026-11-27T11:10:06Z,/login,301,page servie
+bob,192.168.1.9,INFO,2026-11-27T11:10:14Z,/api/users,404,"délai dépassé, nouvel essai"
+diane,192.168.1.7,WARNING,2026-11-27T11:10:30Z,/admin,301,"{""temps_ms"": 375}"
+guest,192.168.1.28,WARNING,2026-11-27T11:10:37Z,/login,200,"{""temps_ms"": 223}"
+charlie,192.168.1.22,INFO,2026-11-27T11:10:55Z,/login,301,page servie
+farid,192.168.1.12,info,2026-11-27T11:11:07Z,/api/users,500,
+emma,192.168.1.15,INFO,2026-11-27T11:11:08Z,/api/users,301,"{""temps_ms"": 744}"
+diane,999.12.0.1,WARNING,2026-11-27T11:11:27Z,/login,200,
+guest,192.168.1.19,INFO,2026-11-27T11:11:37Z,/accueil,403,accès refusé
+alice,192.168.1.33,WARNING,2026-11-27T11:11:52Z,/login,200,
+alice,192.168.1.26,INFO,2026-11-27T11:11:57Z,/login,200,page servie
+emma,192.168.1.8,INFO,2026-11-27T11:12:15Z,/api/users,500,
+admin,192.168.1.7,WARNING,2026-11-27T11:12:27Z,/api/users,200,accès refusé
+diane,192.168.1.2,INFO,2026-11-27T11:12:30Z,/login,500,"{""temps_ms"": 274}"
+bob,192.168.1.11,CRITICAL,2026-11-27T11:12:37Z,/api/users,200,
+guest,10.0.0.8,CRITICAL,2026-11-27T11:12:54Z,/contact,403,page servie
+root,192.168.1.26
+guest,192.168.1.5,INFO,2026-11-27T11:13:19Z,/contact,403,page servie
+alice,192.168.1.11,INFO,2026-11-27T11:13:37Z,/accueil,500,"délai dépassé, nouvel essai"
+admin,192.168.1.31,INFO,2026-11-27T11:13:47Z,/api/users,200,"délai dépassé, nouvel essai"
+root,192.168.1.17,INFO,2026-11-27T11:14:00Z,/contact,404,"{""temps_ms"": 810}"
+admin,192.168.1.29,WARNING,2026-11-27T11:14:08Z,/api/users,404,
+diane,192.168.1.11,WARNING,2026-11-27T11:14:24Z,/admin,403,page servie
+farid,192.168.1.24,INFO,2026-11-27T11:14:42Z,/accueil,301,"délai dépassé, nouvel essai"
+emma,192.168.1.31,INFO,2026-11-27T11:15:01Z,/admin,200,"{""temps_ms"": 692}"
+charlie,192.168.1.13,INFO,2026-11-27T11:15:17Z,/contact,200,"{""temps_ms"": 346}"
+charlie,192.168.1.32,INFO,2026-11-27T11:15:24Z,/accueil,301,
+farid,192.168.1.16,WARNING,2026-11-27T11:15:34Z,/accueil,301,
+bob,192.168.1.3,INFO,2026-11-27T11:15:36Z,/api/users,301,accès refusé
+diane,192.168.1.12,INFO,2026-11-27T11:15:56Z,/api/users,301,page servie,valeur_en_trop
+guest,192.168.1.35,INFO,2026-11-27T11:16:01Z,/api/users,404,
+charlie,192.168.1.6,WARNING,2026-11-27T11:16:05Z,/contact,500,"délai dépassé, nouvel essai"
+alice,192.168.1.7,INFO,2026-11-27T11:16:20Z,/accueil,403,"délai dépassé, nouvel essai"
+admin,192.168.1.37,INFO,2026-11-27T11:16:29Z,/admin,404,accès refusé
+bob,2001:db8::12,INFO,2026-11-27T11:16:38Z,/admin,301,page servie
+diane,192.168.1.27,CRITICAL,2026-11-27T11:16:53Z,/contact,200,"délai dépassé, nouvel essai"
+   ,192.168.1.27,INFO,2026-11-27T11:17:12Z,/contact,200,
+bob,192.168.1.4,INFO,2026-11-27T11:17:29Z,/contact,500,"{""temps_ms"": 124}"
+alice,192.168.1.32,WARNING,2026-11-27T11:17:30Z,/login,403,page servie
+farid,192.168.1.4,INFO,2026-11-27T11:17:44Z,/contact,200,"{""temps_ms"": 115}"
+root,192.168.1.16,WARNING,2026-11-27T11:17:46Z,/api/users,301,page servie
+emma,192.168.1.18,INFO,2026-11-27T11:18:01Z,/accueil,301,accès refusé
+guest,192.168.1.25,INFO,2026-11-27T11:18:16Z,/contact,200,"délai dépassé, nouvel essai"
+farid,192.168.1.4,INFO,2026-11-27T11:18:35Z,/accueil,200,
+alice,192.168.1.32,INFO,2026-11-27T11:18:51Z,/accueil,200,page servie
+diane,192.168.1.31,INFO,2026-11-27T11:19:09Z,/admin,500,"délai dépassé, nouvel essai"
+farid,192.168.1.8,INFO,2026-11-27T11:19:20Z,/login,200,accès refusé
+admin,192.168.1.2,INFO,2026-11-27T11:19:29Z,/admin,403,page servie
+alice,192.168.1.36,INFO,2026-11-27T11:19:49Z,/accueil,200,"délai dépassé, nouvel essai"
+bob,192.168.1.22,CRITICAL,2026-11-27T11:19:56Z,/api/users,200,page servie
+alice,192.168.1.14,warning,2026-11-27T11:20:04Z,/login,200,
+farid,192.168.1.30,DEBUG,2026-11-27T11:20:18Z,/api/users,200,page servie
+bob,192.168.1.3,INFO,2026-11-27T11:20:29Z,/accueil,404,"délai dépassé, nouvel essai"
+alice,192.168.1.37,CRITICAL,2026-11-27T11:20:39Z,/contact,200,accès refusé
+charlie,192.168.1.37,WARNING,2026-11-27T11:20:41Z,/api/users,200,"{""temps_ms"": 91}"
+root,192.168.1.23,INFO,2026-11-27T11:20:47Z,/api/users,200,page servie
+alice,192.168.1.27,INFO,2026-11-27T11:20:50Z,/admin,200,"délai dépassé, nouvel essai"
+bob,192.168.1.25,INFO,2026-11-27T11:21:07Z,/admin,403,"délai dépassé, nouvel essai"
+emma,192.168.1.7,INFO,2026-11-27T11:21:24Z,/contact,500,"délai dépassé, nouvel essai"
+charlie,192.168.1.20,INFO,2026-11-27T11:21:38Z,/admin,403,
+diane,192.168.1.27,CRITICAL,,/admin,500,
+charlie,192.168.1.22,INFO,2026-11-27T11:21:43Z,/api/users,500,accès refusé
+admin,192.168.1.5,INFO,2026-11-27T11:21:50Z,/accueil,500,accès refusé
+emma,192.168.1.29,CRITICAL,2026-11-27T11:21:59Z,/api/users,200,
+diane,192.168.1.27,INFO,2026-11-27T11:22:08Z,/login,200,page servie
+admin,192.168.1.22,INFO,2026-11-27T11:22:16Z,/contact,500,page servie
+admin,192.168.1.20,info,2026-11-27T11:22:32Z,/accueil,200,"{""temps_ms"": 41}"
+farid,192.168.1.2,INFO,2026-11-27T11:22:44Z,/accueil,200,"{""temps_ms"": 512}"
+root,localhost,INFO,2026-11-27T11:22:57Z,/api/users,200,accès refusé
+charlie,192.168.1.9,INFO,2026-11-27T11:23:00Z,/login,404,page servie
+farid,192.168.1.5,INFO,2026-11-27T11:23:05Z,/contact,404,"délai dépassé, nouvel essai"
+alice,192.168.1.11,INFO,2026-11-27T11:23:07Z,/admin,403,"{""temps_ms"": 791}"
+guest,192.168.1.28,INFO,2026-11-27T11:23:18Z,/contact,404,accès refusé
+bob,192.168.1.32,INFO,2026-11-27T11:23:28Z,/api/users,404,accès refusé
+root,192.168.1.13,INFO,2026-11-27T11:23:46Z,/admin,404,page servie
+admin,2001:db8::12,WARNING,2026-11-27T11:24:02Z,/accueil,200,"{""temps_ms"": 214}"
+root,192.168.1.30,CRITICAL,2026-11-27T11:24:16Z,/accueil,200,"délai dépassé, nouvel essai"
+charlie,192.168.1.24,INFO,2026-11-27T11:24:26Z,/api/users,200,"{""temps_ms"": 329}"
+root,192.168.1.37,CRITICAL,2026-11-27T11:24:27Z,/login,301,"{""temps_ms"": 661}"
+root,192.168.1.14,INFO,2026-11-27T11:24:37Z,/login,200,"délai dépassé, nouvel essai"
+admin,192.168.1.4,ERROR,2026-11-27T11:24:40Z,/contact,404,page servie
+charlie,10.0.0.5,INFO,2026-11-27T11:24:52Z,/admin,200,accès refusé
+bob,192.168.1.36,INFO,2026-11-27T11:24:54Z,/contact
+bob,192.168.1.7,WARNING,2026-11-27T11:25:13Z,/admin,404,"{""temps_ms"": 465}",valeur_en_trop
+root,192.168.1.9,info,2026-11-27T11:25:26Z,/login,404,accès refusé
+bob,192.168.1.27,ERROR,2026-11-27T11:25:39Z,/admin,403,accès refusé
+root,192.168.1.11,ERROR,2026-11-27T11:25:58Z,/contact,301,"délai dépassé, nouvel essai"
+root,2001:db8::12,info,2026-11-27T11:26:13Z,/admin,200,accès refusé
+emma,192.168.1.32,warning,2026-11-27T11:26:24Z,/accueil,200,page servie
+alice,192.168.1.27,WARNING,2026-11-27T11:26:40Z,/login,404,
+emma,192.168.1.34,INFO,2026-11-27T11:26:48Z,/api/users,403,"délai dépassé, nouvel essai"
+guest,192.168.1.35,INFO,2026-11-27T11:26:52Z,/api/users,500,
+   ,192.168.1.9,ERROR,2026-11-27T11:27:09Z,/api/users,500,"{""temps_ms"": 93}"
+farid,192.168.1.27,INFO,2026-11-27T11:27:13Z,/accueil,403,"{""temps_ms"": 7}"
+diane,192.168.1.32,FATAL,2026-11-27T11:27:29Z,/contact,403,
+farid,192.168.1.24,INFO,2026-11-27T11:27:42Z,/login,403,accès refusé
+alice,192.168.1.11,INFO,2026-11-27T11:27:51Z,/contact,200,"{""temps_ms"": 250}"
+alice,192.168.1.8,INFO,2026-11-27T11:28:00Z,/admin,301,"{""temps_ms"": 29}"
+farid,192.168.1.20,INFO,2026-11-27T11:28:09Z,/accueil,404,
+emma,192.168.1.34,INFO,hier,/accueil,200,"{""temps_ms"": 846}"
+farid,192.168.1.27,INFO,2026-11-27T11:28:24Z,/accueil,403,page servie
+guest,192.168.1.27,INFO,2026-11-27T11:28:36Z,/admin,500,page servie
+diane,192.168.1.16,INFO,2026-11-27T11:28:48Z,/admin,301,"{""temps_ms"": 377}"
+bob,999.12.0.1,INFO,2026-11-27T11:29:05Z,/admin,200,page servie
+charlie,192.168.1.18,INFO,2026-11-27T11:29:12Z,/contact,301,
+alice,192.168.1.11,INFO,2026-11-27T11:29:30Z,/api/users,200,page servie
+diane,192.168.1.33,WARNING,2026-11-27T11:29:35Z,/admin,301,
+emma,192.168.1.36,WARNING,2026-11-27T11:29:49Z,/login,200,"{""temps_ms"": 243}"
+emma,10.0.0.8,WARNING,2026-11-27T11:29:51Z,/api/users,200,"délai dépassé, nouvel essai"
+root,192.168.1.19,INFO,2026-11-27T11:30:07Z,/contact,301,
+diane,10.0.0.5,INFO,2026-11-27T11:30:22Z,/accueil,500,"{""temps_ms"": 141}"
+admin,192.168.1.38,CRITICAL,2026-11-27T11:30:38Z,/contact,200,"délai dépassé, nouvel essai"
+charlie,192.168.1.7,ERROR,2026-11-27T11:30:49Z,/accueil,200,accès refusé
+farid,192.168.1.16,WARNING,2026-11-27T11:31:09Z,/api/users,500,
+guest,192.168.1.5,INFO,2026-11-27T11:31:16Z,/login,200,"{""temps_ms"": 823}"
+guest,203.0.113.7,ERROR,2026-11-27T11:31:20Z,/login,401,échec de connexion
+guest,203.0.113.7,ERROR,2026-11-27T11:31:29Z,/login,401,échec de connexion
+guest,203.0.113.7,ERROR,2026-11-27T11:31:33Z,/login,401,échec de connexion
+guest,203.0.113.7,ERROR,2026-11-27T11:31:37Z,/login,401,échec de connexion
+guest,203.0.113.7,ERROR,2026-11-27T11:31:51Z,/login,401,échec de connexion
+guest,203.0.113.7,ERROR,2026-11-27T11:32:04Z,/login,401,échec de connexion
+guest,203.0.113.7,ERROR,2026-11-27T11:32:09Z,/login,401,échec de connexion
+alice,192.168.1.24,CRITICAL,2026-11-27T11:32:22Z,/api/users,200,accès refusé
+bob,192.168.1.4,INFO,2026-11-27T11:32:30Z,/api/users,404,"{""temps_ms"": 191}"
+admin,10.0.0.8,INFO,2026-11-27T11:32:38Z,/admin,404,"{""temps_ms"": 672}"
+charlie,192.168.1.21,info,2026-11-27T11:32:40Z
+admin,192.168.1.20,INFO,2026-11-27T11:32:45Z,/admin,500,"délai dépassé, nouvel essai"
+guest,10.0.0.8,INFO,2026-11-27T11:32:59Z,/contact,301,"{""temps_ms"": 252}"
+diane,192.168.1.23,WARNING,2026-11-27T11:33:16Z,/contact,500,"délai dépassé, nouvel essai"
+diane,192.168.1.21,WARNING,2026-11-27T11:33:32Z,/login,200,
+admin,192.168.1.16,INFO,2026-11-27T11:33:36Z,/api/users,404,accès refusé
+admin,192.168.1.5,WARNING,2026-11-27T11:33:49Z,/accueil,200,page servie
+admin,192.168.1.36,WARNING,2026-11-27T11:34:03Z,/api/users,200,page servie,valeur_en_trop
+emma,192.168.1.11,INFO,2026-11-27T11:34:23Z,/api/users,500,page servie
+charlie,192.168.1.19,INFO,2026-11-27T11:34:36Z,/contact,200,page servie
+   ,2001:db8::12,WARNING,2026-11-27T11:34:46Z,/accueil,500,
+diane,192.168.1.2,INFO,2026-11-27T11:34:57Z,/accueil,404,"délai dépassé, nouvel essai"
+charlie,192.168.1.10,INFO,2026-11-27T11:35:09Z,/contact,403,"{""temps_ms"": 205}"
+admin,192.168.1.36,CRITICAL,2026-11-27T11:35:26Z,/accueil,301,
+root,192.168.1.14,WARNING,2026-11-27T11:35:32Z,/accueil,500,accès refusé
+admin,192.168.1.3,INFO,2026-11-27T11:35:34Z,/login,500,accès refusé
+charlie,192.168.1.5,INFO,2026-11-27T11:35:49Z,/contact,200,
+bob,192.168.1.18,info,2026-11-27T11:36:09Z,/login,200,"{""temps_ms"": 178}"
+emma,192.168.1.5,INFO,2026-11-27T11:36:20Z,/contact,200,page servie
+diane,192.168.1.9,ERR0R,2026-11-27T11:36:22Z,/contact,200,
+bob,192.168.1.11,INFO,2026-11-27T11:36:40Z,/accueil,301,page servie
+farid,10.0.0.8,INFO,hier,/login,200,"{""temps_ms"": 237}"
+farid,192.168.1.21,INFO,2026-11-27T11:37:05Z,/admin,200,accès refusé
+diane,,INFO,2026-11-27T11:37:10Z,/accueil,403,
+farid,192.168.1.38,INFO,2026-11-27T11:37:20Z,/api/users,200,accès refusé
+admin,192.168.1.37,ERROR,2026-11-27T11:37:23Z,/contact
+guest,192.168.1.20,error,2026-11-27T11:37:31Z,/contact,403,"délai dépassé, nouvel essai"
+emma,192.168.1.4,INFO,2026-11-27T11:37:34Z,/contact,200,accès refusé
+diane,192.168.1.33,INFO,2026-11-27T11:37:41Z,/admin,200,
+diane,192.168.1.21,ERROR,2026-11-27T11:37:44Z,/accueil,200,
+admin,192.168.1.35,ERROR,2026-11-27T11:37:49Z,/accueil,301,,valeur_en_trop
+   ,192.168.1.13,INFO,2026-11-27T11:38:05Z,/login,404,page servie
+root,192.168.1.38,INFO,2026-11-27T11:38:25Z,/login,404,
+guest,192.168.1.31,INFO,2026-11-27T11:38:42Z,/login,404,"{""temps_ms"": 509}"
+alice,192.168.1.3,ERROR,2026-11-27T11:38:57Z,/api/users,403,accès refusé
+diane,192.168.1.17,,2026-11-27T11:39:15Z,/api/users,200,"{""temps_ms"": 467}"
+guest,192.168.1.35,ERROR,32/13/2026 25:61:00,/admin,403,
+admin,192.168.1.30,INFO,2026-11-27T11:39:48Z,/api/users,200,page servie
+bob,192.168.1.24,WARNING,2026-11-27T11:39:53Z,/contact,200,"délai dépassé, nouvel essai"
+farid,localhost,INFO,2026-11-27T11:40:00Z,/login,200,"{""temps_ms"": 495}"
+diane,192.168.1.18,INFO,2026-11-27T11:40:12Z,/accueil,200,page servie
+emma,192.168.1.18,WARNING,2026-11-27T11:40:17Z,/accueil,404,accès refusé
+root,192.168.1.4,INFO,2026-11-27T11:40:33Z,/admin,200,page servie
+farid,192.168.1.3,WARNING,2026-11-27T11:40:41Z,/login,200,page servie
+alice,192.168.1.22,INFO,2026-11-27T11:40:43Z,/contact,200,page servie
+farid,192.168.1.6,ERROR,2026-11-27T11:40:56Z,/api/users,200,accès refusé
+admin,192.168.1.26,INFO,2026-11-27T11:41:13Z,/contact
+guest,192.168.1.27,ERROR,2026-11-27T11:41:17Z,/contact,301,"délai dépassé, nouvel essai",valeur_en_trop
+guest,192.168.1.4,INFO,2026-11-27T11:41:33Z,/api/users,500,"délai dépassé, nouvel essai"
+alice,192.168.1.3,warning,2026-11-27T11:41:49Z,/login,403,"délai dépassé, nouvel essai"
+guest,192.168.1.15,CRITICAL,2026-11-27T11:41:53Z,/accueil,403,
+guest,192.168.1.3,INFO,2026-11-27T11:42:07Z,/contact,200,
+,192.168.1.24,INFO,2026-11-27T11:42:10Z,/admin,200,
+bob,192.168.1.31,WARNING,2026-11-27T11:42:14Z,/api/users,200,"{""temps_ms"": 245}"
+charlie,192.168.1.17,WARNING,2026-11-27T11:42:25Z,/login,200,accès refusé
+emma,192.168.1.20,INFO,2026-11-27T11:42:31Z,/api/users,301,page servie
+farid,192.168.1.22,INFO,2026-11-27T11:42:50Z,/admin,404,page servie
+bob,192.168.1.31,INFO,2026-11-27T11:42:53Z,/login,200,"délai dépassé, nouvel essai"
+root,192.168.1.4,WARNING,2026-11-27T11:43:01Z,/admin,500,page servie
+alice,192.168.1.18,INFO,2026-11-27T11:43:10Z,/login,500,page servie
+admin,192.168.1.24,CRITICAL,2026-11-27T11:43:19Z,/accueil,404,"{""temps_ms"": 350}"
+charlie,192.168.1.19,WARNING,2026-11-27T11:43:33Z,/accueil,200,page servie
+admin,192.168.1.4,INFO,2026-11-27T11:43:34Z,/login,404,"{""temps_ms"": 436}"
+guest,192.168.1.21,WARNING,2026-11-27T11:43:48Z,/api/users,200,accès refusé
+guest,192.168.1.29,INFO,2026-11-27T11:44:07Z,/api/users,500,page servie
+diane,192.168.1.19,ERROR,2026-11-27T11:44:11Z,/login,301,
+charlie,192.168.1.22,FATAL,2026-11-27T11:44:27Z,/contact,403,page servie
+guest,192.168.1.19,INFO,2026-11-27T11:44:31Z,/contact,200,"délai dépassé, nouvel essai"
+admin,10.0.0.8,INFO,2026-11-27T11:44:48Z,/login,301,"{""temps_ms"": 463}"
+emma,192.168.1.33,INFO,2026-11-27T11:45:01Z,/login,404,page servie
+farid,192.168.1.4,WARNING,2026-11-27T11:45:04Z,/contact,404,page servie
+guest,192.168.1.5,INFO,2026-11-27T11:45:11Z,/api/users,403,accès refusé
+bob,192.168.1.32,WARNING,2026-11-27T11:45:22Z,/accueil,500,"{""temps_ms"": 637}"
+diane,192.168.1.34,INFO,2026-11-27T11:45:29Z,/admin,200,"{""temps_ms"": 702}"
+alice,192.168.1.9,INFO,2026-11-27T11:45:39Z,/admin,200,accès refusé
+alice,192.168.1.14,INFO,2026-11-27T11:45:48Z,/contact,301,accès refusé
+guest,192.168.1.26,ERROR,2026-11-27T11:45:58Z,/login,500,page servie
+alice,192.168.1.11,INFO,2026-11-27T11:45:59Z,/api/users,404,accès refusé
+charlie,192.168.1.37,WARNING,2026-11-27T11:46:04Z,/api/users,200,accès refusé
+root,192.168.1.32,INFO,hier,/admin,200,page servie
+bob,2001:db8::12,INFO,2026-11-27T11:46:30Z,/login,301,accès refusé
+emma,192.168.1.3,INFO,2026-11-27T11:46:40Z,/accueil,200,"{""temps_ms"": 744}"
+emma,999.12.0.1,INFO,2026-11-27T11:46:41Z,/accueil,403,accès refusé
+bob,192.168.1.24,INFO,2026-11-27T11:46:55Z,/api/users,301,"délai dépassé, nouvel essai"
+charlie,192.168.1.28
+alice,192.168.1.23,INFO,2026-11-27T11:47:13Z,/admin,500,page servie
+farid,192.168.1.32,INFO,2026-11-27T11:47:17Z,/accueil,500,"{""temps_ms"": 725}"
+emma,192.168.1.15,INFO,2026-11-27T11:47:20Z,/login,404,accès refusé
+guest,192.168.1.14,INFO,2026-11-27T11:47:24Z,/accueil,200,"{""temps_ms"": 728}"
+alice,192.168.1.13,INFO,2026-11-27T11:47:42Z,/contact,200,page servie
+diane,192.168.1.31,CRITICAL,2026-11-27T11:47:46Z,/admin,500,"délai dépassé, nouvel essai",valeur_en_trop
+emma,10.0.0.5,INFO,2026-11-27T11:48:05Z,/login,403,page servie
+bob,192.168.1.29,INFO,2026-11-27T11:48:13Z,/admin,301,page servie
+charlie,192.168.1.36,INFO,2026-11-27T11:48:32Z,/api/users,200,
+farid,192.168.1.33,WARNING,2026-11-27T11:48:51Z,/contact,200,"{""temps_ms"": 44}"
+diane,192.168.1.19,WARNING,2026-11-27T11:49:02Z,/api/users,200,page servie
+emma,192.168.1.27,error,2026-11-27T11:49:17Z,/admin,200,accès refusé
+diane,192.168.1.37,ERROR,2026-11-27T11:49:20Z,/api/users,200,"{""temps_ms"": 137}"
+admin,2001:db8::12,ERROR,2026-11-27T11:49:24Z,/accueil,200,"délai dépassé, nouvel essai"
+bob,192.168.1.15,INFO,2026-11-27T11:49:37Z,/api/users,500,"{""temps_ms"": 100}"
+root,192.168.1.2,INFO,2026-11-27T11:49:41Z,/login,404,accès refusé
+guest,192.168.1.23,WARNING,2026-11-27T11:50:01Z,/accueil,200,"{""temps_ms"": 73}"
+admin,192.168.1.27,CRITICAL,2026-11-27T11:50:05Z,/contact,500,
+root,192.168.1.5,INFO,2026-11-27T11:50:11Z,/admin,404,
+emma,192.168.1.4,WARNING,2026-11-27T11:50:25Z,/accueil,500,page servie
+farid,192.168.1.29,INFO,2026-11-27T11:50:27Z,/api/users,200,"{""temps_ms"": 779}"
+charlie,192.168.1.35,INFO,2026-11-27T11:50:31Z,/api/users,200,page servie
+charlie,192.168.1.26,info,2026-11-27T11:50:32Z,/contact,200,
+charlie,192.168.1.11,INFO,2026-11-27T11:50:33Z,/contact,200,"délai dépassé, nouvel essai"
+alice,192.168.1.5,CRITICAL,2026-11-27T11:50:37Z,/admin,403,page servie
+guest,192.168.1.20,INFO,2026-11-27T11:50:48Z,/admin,403,page servie
+charlie,192.168.1.21,WARNING,2026-11-27T11:51:05Z,/accueil,200,"délai dépassé, nouvel essai"
+charlie,192.168.1.39,WARNING,2026-11-27T11:51:25Z,/api/users,200,"{""temps_ms"": 87}"
+admin,192.168.1.39,INFO,2026-11-27T11:51:33Z,/api/users,404,"{""temps_ms"": 53}"
+bob,192.168.1.34,CRITICAL,2026-11-27T11:51:46Z,/login,500,"{""temps_ms"": 696}"
+farid,192.168.1.22,INFO,2026-11-27T11:51:58Z,/admin,403,"{""temps_ms"": 592}"
+,192.168.1.37,ERROR,2026-11-27T11:52:07Z,/contact,200,"délai dépassé, nouvel essai"
+diane,192.168.1.27,INFO,2026-11-27T11:52:27Z,/admin,403,page servie
+diane,192.168.1.21,INFO,2026-11-27T11:52:30Z,/login,200,page servie
+charlie,192.168.1.7,INFO,2026-11-27T11:52:48Z,/admin,200,
+admin,192.168.1.5,WARNING,2026-11-27T11:53:03Z,/contact,403,page servie
+bob,192.168.1.7,INFO,2026-11-27T11:53:20Z,/contact,200,"{""temps_ms"": 505}"
+diane,192.168.1.21,INFO,2026-11-27T11:53:35Z,/accueil,200,
+charlie,192.168.1.12,INFO,2026-11-27T11:53:44Z,/admin,200,"délai dépassé, nouvel essai"
+guest,192.168.1.14,ERROR,2026-11-27T11:54:04Z,/accueil,200,"délai dépassé, nouvel essai"
+root,192.168.1.21,WARNING,2026-11-27T11:54:24Z,/accueil,200,"{""temps_ms"": 642}"
+diane,192.168.1.3,INFO,2026-11-27T11:54:26Z,/login,403,"{""temps_ms"": 82}"
+alice,192.168.1.30,CRITICAL,2026-11-27T11:54:37Z,/login,200,page servie
+guest,192.168.1.27,INFO,2026-11-27T11:54:48Z,/api/users,404,"délai dépassé, nouvel essai"
+bob,192.168.1.5,INFO,2026-11-27T11:54:52Z,/accueil,301,"{""temps_ms"": 64}"
+admin,192.168.1.33,INFO,2026-11-27T11:54:58Z,/admin,200,page servie
+charlie,192.168.1.30,INFO,2026-11-27T11:55:05Z,/login,301,"{""temps_ms"": 296}"
+alice,192.168.1.13,INFO,2026-11-27T11:55:20Z,/contact,200,
+root,192.168.1.19,INFO,2026-11-27T11:55:26Z,/login,404,"délai dépassé, nouvel essai"
+root,192.168.1.35,INFO,2026-11-27T11:55:41Z,/login,404,"délai dépassé, nouvel essai"
+farid,192.168.1.27,INFO,2026-11-27T11:55:54Z,/api/users,200,
+farid,2001:db8::12,INFO,2026-11-27T11:56:02Z,/contact,403,"{""temps_ms"": 254}"
+guest,192.168.1.18,INFO,2026-11-27T11:56:09Z,/accueil,403,"délai dépassé, nouvel essai"
+emma,192.168.1.10,INFO,2026-11-27T11:56:13Z,/contact,200,accès refusé
+bob,10.0.0.8,ERROR,2026-11-27T11:56:26Z,/admin,500,
+root,198.51.100.23,ERROR,2026-11-27T11:56:27Z,/login,401,échec de connexion
+root,198.51.100.23,ERROR,2026-11-27T11:56:37Z,/login,401,échec de connexion
+root,198.51.100.23,ERROR,2026-11-27T11:56:55Z,/login,401,échec de connexion
+root,198.51.100.23,ERROR,2026-11-27T11:57:06Z,/login,401,échec de connexion
+root,198.51.100.23,ERROR,2026-11-27T11:57:12Z,/login,401,échec de connexion
+root,198.51.100.23,ERROR,2026-11-27T11:57:24Z,/login,401,échec de connexion
+root,198.51.100.23,ERROR,2026-11-27T11:57:39Z,/login,401,échec de connexion
+root,198.51.100.23,ERROR,2026-11-27T11:57:53Z,/login,401,échec de connexion
+root,198.51.100.23,ERROR,2026-11-27T11:57:56Z,/login,401,échec de connexion
+emma,192.168.1.35,DEBUG,2026-11-27T11:58:08Z,/admin,200,"délai dépassé, nouvel essai"
+admin,10.0.0.5,INFO,2026-11-27T11:58:26Z,/contact,301,"délai dépassé, nouvel essai"
+diane,192.168.1.38,INFO,2026-11-27T11:58:32Z,/admin,200,accès refusé
+admin,192.168.1.34,INFO,2026-11-27T11:58:39Z,/login,200,
+farid,192.168.1.5,INFO,2026-11-27T11:58:50Z,/admin,500,
+emma,192.168.1.2,INFO,2026-11-27T11:59:03Z,/contact,403,"{""temps_ms"": 194}"
+farid,192.168.1.35,INFO,2026-11-27T11:59:14Z,/admin,404,
+alice,192.168.1.15,INFO,2026-11-27T11:59:29Z,/contact,404,accès refusé
+bob,192.168.1.34,ERROR,2026-11-27T11:59:46Z,/admin,404,"{""temps_ms"": 396}"
+bob,192.168.1.12,INFO,2026-11-27T11:59:59Z,/login,301,page servie
+diane,192.168.1.27,CRITICAL,2026-11-27T12:00:18Z,/admin,200,page servie
+alice,192.168.1.31,INFO,2026-11-27T12:00:27Z,/api/users,403,accès refusé
+diane,192.168.1.29,INFO,2026-11-27T12:00:34Z,/api/users,301,"{""temps_ms"": 298}"
+bob,192.168.1.23,INFO,2026-11-27T12:00:54Z,/accueil,200,"{""temps_ms"": 3}"
+admin,192.168.1.33,CRITICAL,2026-11-27T12:01:04Z,/login,404,
+admin,192.168.1.2,INFO,2026-11-27T12:01:11Z,/accueil,500,"délai dépassé, nouvel essai"
+charlie,192.168.1.35,WARNING,2026-11-27T12:01:22Z,/contact,404,"délai dépassé, nouvel essai"
+admin,192.168.1.23,info,2026-11-27T12:01:36Z,/contact,404,accès refusé
+charlie,192.168.1.16,INFO,2026-11-27T12:01:49Z,/contact,200,accès refusé
+alice,192.168.1.32,ERROR,2026-11-27T12:02:01Z,/admin,301,"délai dépassé, nouvel essai"
+charlie,192.168.1.16,CRITICAL,2026-11-27T12:02:09Z,/admin,200,
+admin,192.168.1.31,INFO,2026-11-27T12:02:22Z,/admin,301,"{""temps_ms"": 764}"
+bob,2001:db8::12,INFO,,/login,500,accès refusé
+guest,192.168.1.22,WARNING,2026-11-27T12:02:38Z,/login,500,page servie
+guest,192.168.1.2,INFO,2026-11-27T12:02:41Z,/admin,500,
+farid,192.168.1.16,INFO,2026-11-27T12:02:45Z,/api/users,404,
+emma,192.168.1.33,INFO,2026-11-27T12:02:46Z,/admin,301,"{""temps_ms"": 732}"
+root,192.168.1.2,INFO,2026-11-27T12:02:56Z,/api/users,404,"délai dépassé, nouvel essai"
+emma,192.168.1.3,INFO,2026-11-27T12:03:09Z,/api/users,403,
+admin,192.168.1.6,ERROR,2026-11-27T12:03:24Z,/accueil,200,page servie
+root,192.168.1.38,INFO,2026-11-27T12:03:38Z,/api/users,500,page servie
+charlie,2001:db8::12,INFO,2026-11-27T12:03:40Z,/contact,200,"{""temps_ms"": 298}"
+charlie,192.168.1.38,INFO,2026-11-27T12:03:52Z,/accueil,200,accès refusé
+bob,192.168.1.4,INFO,2026-11-27T12:04:08Z,/api/users,500,accès refusé
+emma,192.168.1.10,INFO,2026-11-27T12:04:20Z,/accueil,404,"délai dépassé, nouvel essai"
+alice,192.168.1.25,INFO,2026-11-27T12:04:26Z,/accueil,301,accès refusé
+farid,192.168.1.5,CRITICAL,2026-11-27T12:04:42Z,/accueil,301,"{""temps_ms"": 200}"
+bob,192.168.1.2,WARNING,2026-11-27T12:04:49Z,/api/users,200,"délai dépassé, nouvel essai"
+guest,192.168.1.16,INFO,2026-11-27T12:05:03Z,/login,200,accès refusé
+bob,192.168.1,INFO,2026-11-27T12:05:19Z,/admin,200,page servie
+farid,192.168.1.29,INFO,2026-11-27T12:05:21Z,/contact,500,"{""temps_ms"": 197}"
+guest,192.168.1.22,INFO,2026-11-27T12:05:24Z,/accueil,301,"{""temps_ms"": 461}"
+admin,192.168.1.24,INFO,2026-11-27T12:05:31Z,/admin,500,
+guest,192.168.1.37,INFO,2026-11-27T12:05:49Z
+diane,192.168.1.29,INFO,2026-11-27T12:06:02Z,/admin,301,"délai dépassé, nouvel essai"
+guest,192.168.1.4,WARNING,2026-11-27T12:06:06Z,/login,500,accès refusé
+admin,192.168.1.9,ERROR,2026-11-27T12:06:13Z,/contact,200,"délai dépassé, nouvel essai",valeur_en_trop
+emma,192.168.1.31,WARNING,2026-11-27T12:06:20Z,/admin,200,"{""temps_ms"": 23}"
+diane,192.168.1.8,INFO,2026-11-27T12:06:31Z,/admin,200,
+alice,192.168.1.17,ERROR,2026-11-27T12:06:43Z,/contact,403,
+charlie,192.168.1.30,INFO,2026-11-27T12:06:58Z,/accueil,404,"{""temps_ms"": 728}"
+diane,192.168.1.24,CRITICAL,2026-11-27T12:07:11Z,/api/users,200,accès refusé
+root,10.0.0.8,INFO,2026-11-27T12:07:20Z,/login,200,"délai dépassé, nouvel essai"
+bob,192.168.1.23,INFO,2026-11-27T12:07:21Z,/login,403,page servie
+admin,192.168.1.10,WARNING,2026-11-27T12:07:22Z,/admin,500,page servie
+alice,192.168.1.2,WARNING,2026-11-27T12:07:39Z,/admin,200,"délai dépassé, nouvel essai"
+emma,192.168.1.21,INFO,2026-11-27T12:07:41Z,/admin,500,"{""temps_ms"": 628}"
+farid,192.168.1.10,INFO,2026-11-27T12:07:42Z,/contact,200,page servie
+bob,192.168.1.35,WARNING,2026-11-27T12:07:57Z,/accueil,404,
+,192.168.1.22,INFO,2026-11-27T12:08:01Z,/accueil,500,"{""temps_ms"": 354}"
+guest,192.168.1.36,ERROR,2026-11-27T12:08:17Z,/contact,200,accès refusé
+admin,192.168.1.24,INFO,2026-11-27T12:08:21Z,/accueil,200,"délai dépassé, nouvel essai"
+alice,192.168.1.20,INFO,2026-11-27T12:08:36Z,/login,200,accès refusé
+emma,192.168.1.33,INFO,2026-11-27T12:08:52Z,/login,200,"{""temps_ms"": 203}"
+admin,192.168.1.18,INFO,2026-11-27T12:08:55Z,/api/users,200,
+bob,192.168.1.24,WARNING,2026-11-27T12:09:07Z,/accueil,500,
+farid,192.168.1.2,DEBUG,2026-11-27T12:09:10Z,/admin,403,accès refusé
+emma,10.0.0.5,INFO,2026-11-27T12:09:17Z,/api/users,200,
+farid,192.168.1.21,INFO,2026-11-27T12:09:26Z,/admin,403,"{""temps_ms"": 680}"
+charlie,192.168.1.39,INFO,2026-11-27T12:09:39Z,/login,301,
+bob,192.168.1.21,WARNING,2026-11-27T12:09:40Z,/admin,404,"délai dépassé, nouvel essai"
+root,192.168.1.26,ERROR,2026-11-27T12:09:59Z,/contact,200,accès refusé
+diane,192.168.1.13,INFO,2026-11-27T12:10:06Z,/accueil,404,"{""temps_ms"": 593}"
+bob,192.168.1.7,INFO,2026-11-27T12:10:10Z,/accueil,200,page servie
+admin,192.168.1.15,WARNING,2026-11-27T12:10:30Z,/admin,200,
+guest,192.168.1.31,INFO,2026-11-27T12:10:48Z,/accueil,301,
+guest,192.168.1.15,INFO,2026-11-27T12:10:55Z,/api/users,403,"délai dépassé, nouvel essai"
+bob,10.0.0.8,INFO,2026-11-27T12:11:09Z,/api/users,500,"{""temps_ms"": 245}"
+alice,192.168.1.14,INFO,2026-11-27T12:11:22Z,/api/users,500,"délai dépassé, nouvel essai"
+charlie,192.168.1.5,INFO,2026-11-27T12:11:28Z,/login,403,"{""temps_ms"": 169}"
+root,192.168.1.13,WARNING,2026-11-27T12:11:37Z,/admin,301,"délai dépassé, nouvel essai"
+root,192.168.1.23,WARNING,2026-11-27T12:11:51Z,/login,500,page servie
+bob,192.168.1.18,CRITICAL,2026-11-27T12:11:53Z,/login,500,accès refusé
+charlie,192.168.1.31,ERROR,2026-11-27T12:12:11Z,/accueil,404,page servie
+admin,192.168.1.27,INFO,2026-11-27T12:12:24Z,/contact,403,"{""temps_ms"": 71}"
+admin,192.168.1.24,WARNING,2026-02-30T10:00:00,/accueil,200,
+guest,192.168.1.39,CRITICAL,2026-11-27T12:12:58Z,/admin,404,"délai dépassé, nouvel essai"
+emma,192.168.1.33,INFO,2026-11-27T12:13:07Z,/admin,404,page servie
+emma,192.168.1.11,INFO,2026-11-27T12:13:16Z,/accueil,200,"délai dépassé, nouvel essai"
+farid,192.168.1.27,WARNING,2026-11-27T12:13:34Z,/admin,500,"délai dépassé, nouvel essai"
+root,192.168.1.29,INFO,2026-11-27T12:13:53Z,/login,200,accès refusé
+admin,192.168.1.12,WARNING,2026-11-27T12:14:06Z,/contact,404,page servie
+diane,192.168.1,WARNING,2026-11-27T12:14:23Z,/admin,200,accès refusé
+farid,192.168.1.33,INFO,2026-11-27T12:14:39Z,/accueil,200,accès refusé
+root,192.168.1.22,INFO,2026-11-27T12:14:51Z,/login,200,
+bob,192.168.1.28,INFO,2026-11-27T12:14:55Z,/accueil,200,accès refusé
+emma,192.168.1.17,INFO,2026-11-27T12:15:07Z,/contact,200,"délai dépassé, nouvel essai"
+diane,192.168.1.17,ERROR,2026-11-27T12:15:15Z,/contact,403,"délai dépassé, nouvel essai"
+root,10.0.0.5,INFO,2026-11-27T12:15:27Z,/accueil,200,"délai dépassé, nouvel essai"
+diane,10.0.0.8,ERROR,2026-11-27T12:15:34Z,/admin,200,accès refusé
+charlie,192.168.1.11,INFO,2026-11-27T12:15:49Z,/contact,200,page servie
+emma,192.168.1.32,INFO,2026-11-27T12:16:05Z,/accueil
+diane,192.168.1.24,INFO,2026-11-27T12:16:19Z,/contact,404,"{""temps_ms"": 263}"
+bob,192.168.1.23,ERROR,2026-11-27T12:16:27Z,/contact,200,accès refusé
+emma,192.168.1.27,INFO,2026-11-27T12:16:35Z,/contact,404,"délai dépassé, nouvel essai"
+emma,10.0.0.8,WARNING,2026-11-27T12:16:36Z,/login,403,"{""temps_ms"": 15}"
+farid,192.168.1.33,INFO,2026-11-27T12:16:44Z,/api/users,200,page servie
+guest,192.168.1.23,CRITICAL,2026-11-27T12:16:51Z,/admin,200,"délai dépassé, nouvel essai"
+diane,192.168.1.26,INFO,2026-11-27T12:16:57Z,/contact,404,page servie
+farid,192.168.1.3,INFO,2026-11-27T12:17:17Z,/accueil,500,"délai dépassé, nouvel essai",valeur_en_trop
+,192.168.1.17,INFO,2026-11-27T12:17:20Z,/accueil,200,accès refusé
+admin,192.168.1.21,WARNING,2026-11-27T12:17:23Z,/contact,200,accès refusé
+diane,192.168.1.17,,2026-11-27T12:17:35Z,/contact,301,"{""temps_ms"": 391}"
+diane,192.168.1.26,WARNING,2026-11-27T12:17:48Z,/contact,404,
+charlie,192.168.1.23,WARNING,2026-11-27T12:18:08Z,/api/users,500,"{""temps_ms"": 655}"
+farid,192.168.1.2,WARNING,2026-11-27T12:18:18Z,/api/users,403,"délai dépassé, nouvel essai"
+root,192.168.1.9,INFO,2026-11-27T12:18:28Z,/contact,301,page servie
+alice,192.168.1.26,INFO,2026-11-27T12:18:32Z,/api/users,500,
+root,10.0.0.8,INFO,2026-11-27T12:18:37Z,/contact,403,accès refusé
+charlie,192.168.1.10,WARNING,2026-11-27T12:18:57Z,/admin,404,accès refusé
+charlie,192.168.1.13,info,2026-11-27T12:19:10Z,/admin,200,
+admin,192.168.1.12,INFO,32/13/2026 25:61:00,/admin,200,accès refusé
+emma,192.168.1.5,INFO,2026-11-27T12:19:17Z,/contact,500,page servie
+charlie,192.168.1.35,INFO,2026-11-27T12:19:20Z,/accueil,200,"délai dépassé, nouvel essai"
+root,192.168.1.10,WARNING,2026-11-27T12:19:22Z,/accueil,500,"{""temps_ms"": 556}"
+farid,localhost,INFO,2026-11-27T12:19:29Z,/admin,200,"{""temps_ms"": 579}"
+farid,192.168.1.38,INFO,2026-11-27T12:19:46Z,/admin,200,accès refusé
+root,192.168.1.12,INFO,2026-11-27T12:20:05Z,/accueil,200,"{""temps_ms"": 332}"
+farid,192.168.1.38,INFO,2026-11-27T12:20:10Z,/contact,200,page servie
+charlie,192.168.1.35,INFO,2026-11-27T12:20:30Z,/contact,200,page servie
+admin,192.168.1.14,INFO,2026-11-27T12:20:35Z,/contact,404,accès refusé
+farid,192.168.1.37,INFO,2026-11-27T12:20:44Z,/api/users,301,accès refusé
+root,192.168.1.27,INFO,2026-11-27T12:20:57Z,/accueil,301,accès refusé
+admin,192.168.1.5,INFO,2026-11-27T12:21:08Z,/accueil,200,"{""temps_ms"": 405}"
+charlie,192.168.1.37,INFO,2026-11-27T12:21:13Z,/contact,200,
+charlie,192.168.1.32,INFO,2026-11-27T12:21:25Z,/admin,404,"délai dépassé, nouvel essai"
+bob,192.168.1.29,INFO,2026-11-27T12:21:36Z,/accueil,404,
+emma,192.168.1.24,INFO,2026-11-27T12:21:45Z,/accueil,301,"délai dépassé, nouvel essai"
+farid,192.168.1.15,ERROR,2026-11-27T12:21:46Z,/contact,200,accès refusé
+admin,192.168.1.12,ERROR,2026-11-27T12:21:49Z,/accueil,200,page servie
+root,192.168.1.25,WARNING,2026-11-27T12:22:02Z,/api/users,404,
+admin,45.155.205.99,ERROR,2026-11-27T12:22:22Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T12:22:38Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T12:22:53Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T12:23:11Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T12:23:31Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T12:23:50Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T12:24:07Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T12:24:16Z,/login,401,échec de connexion
+admin,45.155.205.99,ERROR,2026-11-27T12:24:32Z,/login,401,échec de connexion
+root,192.168.1.15
+charlie,192.168.1.36,INFO,2026-11-27T12:24:54Z,/admin,404,
+charlie,192.168.1.39,ERROR,2026-11-27T12:25:10Z,/contact,200,
+root,192.168.1.35,INFO,2026-11-27T12:25:19Z,/accueil,500,
+admin,10.0.0.5,INFO,2026-11-27T12:25:30Z,/login,403,"{""temps_ms"": 492}"
+root,192.168.1.37,info,2026-11-27T12:25:35Z,/contact,500,"délai dépassé, nouvel essai"
+admin,192.168.1.25,INFO,2026-11-27T12:25:41Z,/admin,200,"{""temps_ms"": 435}"
+root,192.168.1.35,CRITICAL,2026-11-27T12:25:51Z,/contact,500,"{""temps_ms"": 780}"
+bob,192.168.1.24,INFO,2026-11-27T12:26:07Z,/contact,404,"{""temps_ms"": 101}"
+admin,192.168.1.5,WARNING,2026-11-27T12:26:27Z,/accueil,404,"{""temps_ms"": 163}",valeur_en_trop
+admin,192.168.1.10,INFO,2026-11-27T12:26:44Z,/login,500,page servie
+guest,192.168.1.8,ERROR,2026-11-27T12:26:53Z,/contact,200,
+bob,192.168.1.39,INFO,2026-11-27T12:26:58Z,/api/users,403,"délai dépassé, nouvel essai"
+emma,10.0.0.5,INFO,2026-11-27T12:27:11Z,/api/users,301,"délai dépassé, nouvel essai"
+bob,192.168.1.33,INFO,2026-11-27T12:27:14Z,/contact,200,"{""temps_ms"": 695}"
+diane,192.168.1.8,INFO,2026-11-27T12:27:21Z,/admin,403,page servie
+admin,192.168.1.4,INFO,2026-11-27T12:27:39Z,/contact,200,"délai dépassé, nouvel essai"
+emma,192.168.1.4,INFO,2026-11-27T12:27:47Z,/accueil,200,"{""temps_ms"": 552}"
+root,192.168.1.38,INFO,2026-11-27T12:27:56Z,/accueil,301,
+,192.168.1.35,INFO,2026-11-27T12:28:03Z,/contact,200,
+root,192.168.1.37,INFO,2026-11-27T12:28:05Z,/api/users,200,accès refusé
+bob,192.168.1.22,INFO,2026-11-27T12:28:21Z,/contact,200,"délai dépassé, nouvel essai"
+guest,192.168.1.13,INFO,2026-11-27T12:28:36Z,/accueil,403,"délai dépassé, nouvel essai"
+admin,192.168.1.9,INFO,2026-11-27T12:28:40Z,/login,200,page servie
+diane,192.168.1.37,INFO,2026-11-27T12:28:56Z,/admin,200,"délai dépassé, nouvel essai"
+guest,192.168.1.26,CRITICAL,2026-11-27T12:29:15Z,/contact,404,
+alice,2001:db8::12,INFO,2026-11-27T12:29:32Z,/contact,500,accès refusé
+diane,2001:db8::12,INFO,2026-11-27T12:29:41Z,/login,500,
+emma,192.168.1.28,ERROR,2026-11-27T12:29:42Z,/accueil,301,page servie
+root,192.168.1.20,INFO,2026-11-27T12:29:48Z,/accueil,301,
+bob,192.168.1.11,INFO,2026-11-27T12:29:50Z,/contact,404,
+charlie,192.168.1.38,INFO,2026-11-27T12:30:05Z,/admin,200,
+admin,192.168.1.21,INFO,2026-11-27T12:30:14Z,/contact,301,"{""temps_ms"": 622}"
+diane,192.168.1.36,INFO,2026-11-27T12:30:24Z,/contact,200,page servie
+bob,192.168.1.39,INFO,2026-11-27T12:30:34Z,/admin,301,accès refusé
+alice,192.168.1.39,INFO,2026-11-27T12:30:53Z,/accueil,200,
+alice,192.168.1.34,,2026-11-27T12:31:02Z,/admin,500,page servie
+root,192.168.1.29,INFO,2026-11-27T12:31:13Z,/accueil,200,accès refusé
+bob,192.168.1.29,INFO,2026-11-27T12:31:33Z,/login,404,page servie
+emma,192.168.1.15,INFO,2026-11-27T12:31:45Z,/login,403,page servie
+charlie,192.168.1.19,INFO,2026-11-27T12:32:01Z,/admin,200,page servie
+charlie,192.168.1.34,INFO,2026-11-27T12:32:17Z,/admin,200,"délai dépassé, nouvel essai"
+guest,192.168.1.25,WARNING,2026-11-27T12:32:22Z,/login,403,page servie
+root,192.168.1.5,INFO,hier,/accueil,403,page servie
+root,192.168.1.14,WARNING,2026-11-27T12:32:53Z,/admin,200,page servie
+charlie,10.0.0.5,INFO,2026-11-27T12:33:03Z,/accueil,200,"{""temps_ms"": 795}"
+charlie,999.12.0.1,INFO,2026-11-27T12:33:10Z,/admin,403,"{""temps_ms"": 283}"
+farid,192.168.1.35,ERROR,2026-11-27T12:33:26Z,/login,200,page servie
+alice,192.168.1.2,WARNING,2026-11-27T12:33:42Z,/accueil,200,accès refusé
+root,192.168.1.30,WARNING,2026-11-27T12:33:59Z,/api/users,301,"{""temps_ms"": 358}"
+alice,192.168.1.4,INFO,2026-11-27T12:34:12Z,/contact
+charlie,192.168.1.10,INFO,2026-11-27T12:34:19Z,/admin,500,
+bob,192.168.1.31,INFO,2026-11-27T12:34:21Z,/api/users,200,accès refusé
+root,192.168.1.23,WARNING,2026-11-27T12:34:38Z,/admin,200,"délai dépassé, nouvel essai"
+admin,192.168.1.30,INFO,2026-11-27T12:34:49Z,/login,200,
+charlie,192.168.1.30,INFO,2026-11-27T12:35:08Z,/admin,403,
+root,192.168.1.3,INFO,2026-11-27T12:35:26Z,/contact,200,"délai dépassé, nouvel essai"
+bob,192.168.1.35,INFO,2026-11-27T12:35:42Z,/admin,403,"{""temps_ms"": 261}"
+diane,192.168.1.8,INFO,2026-11-27T12:35:55Z,/accueil,500,accès refusé
+root,192.168.1.16,WARNING,2026-11-27T12:36:03Z,/api/users,200,accès refusé
+root,192.168.1.26,ERROR,2026-11-27T12:36:10Z,/login,500,
+charlie,192.168.1.5,INFO,2026-11-27T12:36:12Z,/admin,200,accès refusé
+root,192.168.1.22,INFO,2026-11-27T12:36:24Z,/contact,301,page servie,valeur_en_trop
+farid,192.168.1.21,INFO,2026-11-27T12:36:30Z,/accueil,200,accès refusé
+guest,192.168.1.4,INFO,2026-11-27T12:36:32Z,/contact,301,page servie
+admin,192.168.1.14,INFO,2026-11-27T12:36:48Z,/contact,500,page servie
+diane,192.168.1.29,INFO,2026-11-27T12:36:53Z,/contact,200,
+emma,2001:db8::12,INFO,2026-11-27T12:37:09Z,/login,404,
+admin,192.168.1.36,INFO,2026-11-27T12:37:11Z,/contact,200,accès refusé
+guest,192.168.1.21,INFO,2026-11-27T12:37:21Z,/accueil,200,"{""temps_ms"": 639}"
+farid,192.168.1.17,WARNING,2026-11-27T12:37:22Z,/api/users,200,
+charlie,192.168.1.6,WARNING,2026-11-27T12:37:29Z,/contact,200,page servie
+admin,192.168.1.31,WARNING,2026-11-27T12:37:34Z,/login,403,"délai dépassé, nouvel essai"
+guest,192.168.1.4,ERROR,2026-11-27T12:37:39Z,/accueil,500,page servie
+alice,192.168.1.21,INFO,2026-11-27T12:37:41Z,/contact,403,accès refusé
+alice,192.168.1.33,INFO,2026-11-27T12:37:45Z,/api/users,200,accès refusé
+root,192.168.1.20,INFO,2026-11-27T12:37:46Z,/accueil,404,"{""temps_ms"": 658}"
+diane,192.168.1.8,INFO,2026-11-27T12:37:48Z,/login,200,"{""temps_ms"": 71}"
+admin,192.168.1.12,INFO,2026-11-27T12:38:07Z,/api/users,404,"{""temps_ms"": 157}"
+   ,192.168.1.25,INFO,2026-11-27T12:38:12Z,/login,403,"délai dépassé, nouvel essai"
+bob,192.168.1.16,info,2026-11-27T12:38:24Z,/contact,200,"{""temps_ms"": 806}"
+alice,192.168.1.5,INFO,2026-11-27T12:38:30Z,/admin,200,"délai dépassé, nouvel essai"
+diane,192.168.1.24,ERROR,2026-11-27T12:38:34Z,/api/users,200,page servie
+farid,192.168.1.2,INFO,2026-11-27T12:38:51Z,/contact,200,
+bob,192.168.1.3,INFO,2026-11-27T12:39:08Z,/accueil,404,"délai dépassé, nouvel essai"
+diane,192.168.1.37,INFO,2026-11-27T12:39:12Z,/admin,403,"{""temps_ms"": 726}"
+bob,192.168.1.36,INFO,2026-11-27T12:39:24Z,/contact,200,"{""temps_ms"": 551}"
+alice,192.168.1.20,ERROR,2026-11-27T12:39:32Z,/admin,200,"délai dépassé, nouvel essai"
+admin,10.0.0.5,INFO,2026-11-27T12:39:41Z,/accueil,200,"{""temps_ms"": 727}"
+emma,192.168.1.24,ERROR,2026-11-27T12:39:44Z,/login,500,"délai dépassé, nouvel essai"
+diane,192.168.1.18,CRITICAL,2026-11-27T12:39:52Z,/contact,200,page servie
+emma,192.168.1.9,WARNING,2026-11-27T12:40:09Z,/api/users,200,"délai dépassé, nouvel essai"
+emma,192.168.1.19,WARNING,2026-11-27T12:40:15Z,/api/users,403,page servie
+charlie,192.168.1.6,INFO,2026-11-27T12:40:29Z,/admin,500,"{""temps_ms"": 330}"
+emma,192.168.1.9,INFO,2026-11-27T12:40:35Z,/api/users,403,"{""temps_ms"": 303}"
+emma,192.168.1.20,INFO,2026-11-27T12:40:38Z,/accueil,301,accès refusé
+alice,192.168.1.5,INFO,2026-11-27T12:40:56Z,/admin,500,"{""temps_ms"": 812}"
+root,192.168.1.6,CRITICAL,2026-11-27T12:41:14Z,/login,403,
+guest,192.168.1.26,INFO,2026-11-27T12:41:32Z,/accueil,200,page servie
+admin,192.168.1.16,INFO,2026-11-27T12:41:51Z,/accueil,200,"{""temps_ms"": 622}"
+bob,192.168.1.15,INFO,2026-11-27T12:42:01Z,/api/users,200,
+emma,192.168.1.9,CRITICAL,2026-11-27T12:42:15Z,/api/users,404,page servie
+root,192.168.1.33,INFO,2026-11-27T12:42:20Z,/login,200,"délai dépassé, nouvel essai"
+guest,192.168.1.37,WARNING,2026-11-27T12:42:40Z,/api/users,200,page servie
+farid,192.168.1.23,info,2026-11-27T12:42:46Z,/api/users,200,
+emma,192.168.1.8,INFO,2026-11-27T12:42:59Z,/admin,301,accès refusé
+alice,192.168.1.35,CRITICAL,2026-11-27T12:43:18Z,/accueil,301,accès refusé
+charlie,192.168.1.36,ERR0R,2026-11-27T12:43:20Z,/admin,200,"délai dépassé, nouvel essai"
+diane,192.168.1.28,INFO,hier,/login,200,
+emma,192.168.1.39,INFO,2026-11-27T12:43:37Z,/admin,403,"délai dépassé, nouvel essai"
+emma,192.168.1.27,WARNING,2026-11-27T12:43:55Z,/contact,200,accès refusé
+alice,10.0.0.5,INFO,2026-11-27T12:44:02Z,/api/users,200,"délai dépassé, nouvel essai"
+bob,10.0.0.5,INFO,2026-11-27T12:44:16Z,/accueil,200,"{""temps_ms"": 290}"
+admin,192.168.1.21,INFO,2026-11-27T12:44:23Z,/contact,200,accès refusé
+farid,192.168.1.37,INFO,2026-11-27T12:44:38Z,/admin,403,
+root,192.168.1.23,INFO,2026-11-27T12:44:50Z,/contact,403,"{""temps_ms"": 456}"
+admin,192.168.1.29,WARNING,2026-11-27T12:44:52Z,/accueil,500,
+farid,192.168.1,INFO,2026-11-27T12:45:06Z,/contact,403,
+charlie,192.168.1.38,INFO,2026-11-27T12:45:12Z,/admin,301,accès refusé
+root,192.168.1.18,critical
+root,192.168.1.29,INFO,2026-11-27T12:45:34Z,/api/users,200,page servie
+root,192.168.1.25,WARNING,2026-11-27T12:45:46Z,/api/users,403,"délai dépassé, nouvel essai"
+farid,192.168.1.33,INFO,2026-11-27T12:45:57Z,/contact,301,
+admin,2001:db8::12,INFO,2026-11-27T12:46:08Z,/login,301,page servie
+farid,192.168.1.15,INFO,2026-11-27T12:46:21Z,/login,403,"{""temps_ms"": 758}"
+alice,192.168.1.33,WARNING,2026-11-27T12:46:34Z,/contact,404,"{""temps_ms"": 192}",valeur_en_trop
+,2001:db8::12,INFO,2026-11-27T12:46:45Z,/accueil,200,
+guest,192.168.1.9,INFO,2026-11-27T12:46:56Z,/login,200,
+root,192.168.1.36,INFO,2026-11-27T12:46:59Z,/login,200,page servie
+root,192.168.1.12,WARNING,2026-11-27T12:47:10Z,/accueil,404,"{""temps_ms"": 252}"
+admin,192.168.1.17,WARNING,2026-11-27T12:47:15Z,/accueil,200,page servie
+farid,192.168.1.26,ERROR,2026-11-27T12:47:26Z,/admin,403,"délai dépassé, nouvel essai"
+emma,192.168.1.33,INFO,2026-11-27T12:47:35Z,/api/users,403,
+root,192.168.1.34,DEBUG,2026-11-27T12:47:41Z,/accueil,200,"délai dépassé, nouvel essai"
+charlie,192.168.1.34,INFO,2026-11-27T12:47:50Z,/api/users,500,
+admin,192.168.1.25,INFO,2026-11-27T12:47:57Z,/accueil,301,accès refusé
+bob,192.168.1.22,INFO,2026-02-30T10:00:00,/api/users,404,accès refusé
+alice,192.168.1.20,INFO,2026-11-27T12:48:11Z,/login,404,"délai dépassé, nouvel essai"
+alice,192.168.1.2,INFO,2026-11-27T12:48:25Z,/contact,404,page servie
+admin,192.168.1.3,ERROR,2026-11-27T12:48:39Z,/login,200,
+diane,192.168.1.25,INFO,2026-11-27T12:48:40Z,/api/users,200,"délai dépassé, nouvel essai"
+admin,203.0.113.7,ERROR,2026-11-27T12:48:54Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T12:49:10Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T12:49:14Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T12:49:23Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T12:49:34Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T12:49:38Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T12:49:53Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T12:50:04Z,/login,401,échec de connexion
+admin,203.0.113.7,ERROR,2026-11-27T12:50:18Z,/login,401,échec de connexion
+charlie,,CRITICAL,2026-11-27T12:50:21Z,/login,403,"délai dépassé, nouvel essai"
+diane,192.168.1.22,INFO,2026-11-27T12:50:24Z,/accueil,404
+diane,192.168.1.35,CRITICAL,2026-11-27T12:50:28Z,/accueil,301,page servie
+farid,192.168.1.34,INFO,2026-11-27T12:50:42Z,/login,404,page servie
+root,192.168.1.18,INFO,2026-11-27T12:50:54Z,/api/users,301,page servie,valeur_en_trop
+alice,10.0.0.5,WARNING,2026-11-27T12:50:58Z,/admin,200,
+bob,192.168.1.13,INFO,2026-11-27T12:51:07Z,/login,200,accès refusé
+bob,192.168.1.29,ERROR,2026-11-27T12:51:20Z,/login,404,
+charlie,192.168.1.13,INFO,2026-11-27T12:51:34Z,/accueil,404,
+   ,192.168.1.22,WARNING,2026-11-27T12:51:50Z,/contact,403,"{""temps_ms"": 768}"
+root,192.168.1.29,ERR0R,2026-11-27T12:51:57Z,/contact,200,"délai dépassé, nouvel essai"
+charlie,192.168.1.9,WARNING,2026-11-27T12:52:04Z,/admin,200,page servie
+bob,192.168.1.31,INFO,2026-11-27T12:52:10Z,/login,200,accès refusé
+charlie,192.168.1.27,CRITICAL,2026-11-27T12:52:27Z,/contact,200,page servie
+farid,192.168.1.8,INFO,2026-11-27T12:52:47Z,/api/users,403,
+bob,192.168.1.21,INFO,,/contact,500,accès refusé
+emma,192.168.1.8,INFO,2026-11-27T12:53:02Z,/login,500,accès refusé
+bob,192.168.1.9,INFO,2026-11-27T12:53:06Z,/api/users,200,page servie
+bob,192.168.1.9,INFO,2026-11-27T12:53:13Z,/contact,200,accès refusé
+farid,192.168.1.31,INFO,2026-11-27T12:53:17Z,/accueil,500,page servie
+alice,192.168.1.29,INFO,2026-11-27T12:53:27Z,/contact,200,
+charlie,999.12.0.1,WARNING,2026-11-27T12:53:44Z,/contact,404,accès refusé
+charlie,192.168.1.16,ERROR,2026-11-27T12:54:04Z,/api/users,403,page servie
+charlie,192.168.1.13,INFO,2026-11-27T12:54:14Z,/contact,200,page servie
+emma,192.168.1.16,INFO,2026-11-27T12:54:23Z,/api/users,301,"{""temps_ms"": 691}"
+alice,10.0.0.8,INFO,2026-11-27T12:54:36Z,/contact,403,"délai dépassé, nouvel essai"
+alice,192.168.1.28,INFO,2026-11-27T12:54:43Z,/contact,500,page servie
+charlie,192.168.1.32,INFO,2026-11-27T12:54:53Z,/login,404,
+diane,192.168.1.32,WARNING,2026-11-27T12:54:59Z,/accueil,403,accès refusé
