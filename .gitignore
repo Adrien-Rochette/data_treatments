@@ -7,5 +7,7 @@ __pycache__/
 .ipynb_checkpoints/
 data_input/generated/*
 !data_input/generated/.gitkeep
+data_temp/generated/*
+!data_temp/generated/.gitkeep
 data_output/*
 !data_output/.gitkeep
