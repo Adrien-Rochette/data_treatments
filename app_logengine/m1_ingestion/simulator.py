@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from .readers import detect_delimiter
+from .readers import FormatError, is_supported, read_header
 
 RACINE_PROJET = Path(__file__).resolve().parents[2]
 DOSSIER_ENTREE = RACINE_PROJET / "data_input"
@@ -46,14 +46,17 @@ VALEURS_INVALIDES = {
 def read_input_header(
     dossier: str | Path = DOSSIER_ENTREE,
 ) -> tuple[list[str], str] | None:
-    """En-tête et séparateur du premier CSV de data_input, ou None s'il n'y en a pas."""
-    for chemin in sorted(Path(dossier).glob("*.csv")):
-        with chemin.open(encoding="utf-8-sig", newline="") as fichier:
-            premiere_ligne = fichier.readline().strip()
-        if premiere_ligne:
-            separateur = detect_delimiter(premiere_ligne)
-            colonnes = next(csv.reader([premiere_ligne], delimiter=separateur))
-            return colonnes, separateur
+    """En-tête et séparateur du premier .csv/.txt valide de data_input, sinon None."""
+    for chemin in sorted(Path(dossier).glob("*")):
+        if not (chemin.is_file() and is_supported(chemin)):
+            continue
+        try:
+            en_tete = read_header(chemin)
+        except FormatError:
+            continue  # fichier inutilisable : on essaie le suivant
+        if en_tete is not None:
+            colonnes, separateur = en_tete
+            return [nom.strip() for nom in colonnes], separateur
     return None
 
 

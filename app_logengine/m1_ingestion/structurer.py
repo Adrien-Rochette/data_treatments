@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import TypedDict
 
 from .parser import ParsedLine, ParseError, Payload, parse_line
-from .readers import RawLine
+from .readers import FormatError, RawLine
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +37,8 @@ class Bilan:
     valides: int = 0
     invalides: int = 0
     erreurs: list[ParseError] = field(default_factory=list)
+    # Fichiers entiers sautés par read_sources (extension, binaire, en-tête…).
+    fichiers_ignores: list[FormatError] = field(default_factory=list)
 
 
 def structure_line(ligne: ParsedLine) -> LogRecord:

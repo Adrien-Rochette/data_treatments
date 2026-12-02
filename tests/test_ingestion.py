@@ -9,6 +9,7 @@ import pytest
 
 from app_logengine.m1_ingestion import (
     Bilan,
+    FormatError,
     ParseError,
     list_input_files,
     parse_line,
@@ -100,8 +101,96 @@ def test_list_input_files_utilise_data_input(tmp_path: Path) -> None:
     entree = tmp_path / "data_input"
     entree.mkdir()
     ecrire(entree / "logs.csv", EN_TETE)
-    ecrire(entree / "notes.txt", "pas un CSV")
-    assert list_input_files(entree) == [entree / "logs.csv"]
+    ecrire(entree / "MAJ.CSV", EN_TETE)
+    ecrire(entree / "notes.txt", EN_TETE)
+    for ignore in ("notes.md", "logs.json", "rapport.docx", "sans_extension"):
+        ecrire(entree / ignore, EN_TETE)
+    (entree / "dossier.csv").mkdir()  # un dossier n'est pas un fichier de logs
+    # L'ordre du tri dépend du système (Windows ignore la casse) : on compare les noms.
+    noms = {chemin.name for chemin in list_input_files(entree)}
+    assert noms == {"MAJ.CSV", "logs.csv", "notes.txt"}
+
+
+def test_list_input_files_dossier_absent(tmp_path: Path) -> None:
+    assert list_input_files(tmp_path / "absent") == []
+
+
+def test_read_sources_saute_les_fichiers_illisibles(tmp_path: Path) -> None:
+    ligne = "alice;ok;10.0.0.1;INFO;2026-11-27T10:00:00"
+    a = ecrire(tmp_path / "a.csv", EN_TETE, ligne)
+    json_ = ecrire(tmp_path / "b.json", '{"IDENTIFIANT": "bob"}')
+    word = tmp_path / "c.docx"
+    word.write_bytes(b"PK\x03\x04binaire")
+    d = ecrire(tmp_path / "d.txt", EN_TETE, ligne)
+    bilan = Bilan()
+    lignes = list(read_sources([a, json_, word, d], bilan))
+    assert [(f, n) for f, n, _ in lignes] == [("a.csv", 2), ("d.txt", 2)]
+    assert [e.fichier for e in bilan.fichiers_ignores] == ["b.json", "c.docx"]
+
+
+# --- formats .csv / .txt ----------------------------------------------------
+
+LIGNE = "alice;ok;10.0.0.1;INFO;2026-11-27T10:00:00"
+
+
+@pytest.mark.parametrize("separateur", [";", ",", "\t", "|"])
+def test_txt_lu_comme_csv(tmp_path: Path, separateur: str) -> None:
+    chemin = ecrire(
+        tmp_path / "logs.txt",
+        EN_TETE.replace(";", separateur),
+        LIGNE.replace(";", separateur),
+    )
+    (record,) = structure_stream(read_lines(chemin))
+    assert record["identifiant"] == "alice"
+    assert record["source"] == ("logs.txt", 2)
+
+
+@pytest.mark.parametrize(
+    ("nom", "contenu", "raison"),
+    [
+        ("logs.json", EN_TETE, "extension .json"),
+        ("logs", EN_TETE, r"extension \(aucune\)"),
+        ("logs.txt", '{"IDENTIFIANT": "alice"}', "JSON"),
+        ("logs.txt", "[1, 2]", "JSON"),
+        ("logs.txt", "alice 10.0.0.1 INFO texte libre", "IDENTIFIANT"),
+        ("logs.csv", "IDENTIFIANT;SEVERITE;DATE", "ADRESSE_IP_SOURCE"),
+    ],
+)
+def test_read_lines_refuse_format(
+    tmp_path: Path, nom: str, contenu: str, raison: str
+) -> None:
+    chemin = ecrire(tmp_path / nom, contenu, LIGNE)
+    with pytest.raises(FormatError, match=raison) as erreur:
+        next(read_lines(chemin))
+    assert erreur.value.fichier == nom
+
+
+@pytest.mark.parametrize(
+    ("debut", "nature"),
+    [(b"PK\x03\x04", "ZIP"), (b"%PDF-1.7", "PDF"), (b"\xd0\xcf\x11\xe0", "Office"),
+     (b"abc\x00def", "binaire")],
+)
+def test_read_lines_refuse_binaire(tmp_path: Path, debut: bytes, nature: str) -> None:
+    chemin = tmp_path / "word.txt"  # même renommé en .txt, un binaire est refusé
+    chemin.write_bytes(debut + b"suite")
+    with pytest.raises(FormatError, match=nature):
+        next(read_lines(chemin))
+
+
+def test_read_lines_fichier_vide(tmp_path: Path) -> None:
+    chemin = tmp_path / "vide.txt"
+    chemin.write_bytes(b"")
+    assert list(read_lines(chemin)) == []
+
+
+@pytest.mark.parametrize("encodage", ["cp1252", "utf-16", "utf-8-sig", "utf-8"])
+def test_read_lines_encodages(tmp_path: Path, encodage: str) -> None:
+    chemin = tmp_path / "accents.txt"
+    texte = f"{EN_TETE}\nhélène;déjà vu €;10.0.0.1;INFO;2026-11-27T10:00:00\n"
+    chemin.write_bytes(texte.encode(encodage))
+    ((_, _, contenu),) = read_lines(chemin)
+    assert contenu["IDENTIFIANT"] == "hélène"
+    assert contenu["PAYLOAD"] == "déjà vu €"
 
 
 def test_list_input_files_vide_ne_simule_rien(tmp_path: Path) -> None:
@@ -269,6 +358,16 @@ def test_simulate_reprend_en_tete_de_data_input(tmp_path: Path) -> None:
     chemin = simulate(20, 1, tmp_path / "data_temp", entree)
     assert chemin.read_text(encoding="utf-8").splitlines()[0] == en_tete
     assert [p.name for p in entree.iterdir()] == ["reel.csv"]
+
+
+def test_simulate_saute_les_en_tetes_invalides(tmp_path: Path) -> None:
+    entree = tmp_path / "data_input"
+    entree.mkdir()
+    ecrire(entree / "a_notes.txt", "pas un en-tête de logs")
+    en_tete = "IDENTIFIANT|adresse_ip_source|SEVERITE|DATE|message"
+    ecrire(entree / "b_logs.txt", en_tete)
+    chemin = simulate(20, 1, tmp_path / "data_temp", entree)
+    assert chemin.read_text(encoding="utf-8").splitlines()[0] == en_tete
 
 
 def test_simulate_refuse_data_input(tmp_path: Path) -> None:
