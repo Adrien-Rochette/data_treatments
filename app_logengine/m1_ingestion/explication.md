@@ -6,8 +6,8 @@ entièrement en mémoire**, vérifier chaque ligne et la transformer en dictionn
 
 ## Formats acceptés
 
-| Fichier | Lu ? | Condition |
-|---|---|---|
+| Fichier| Lu ?| Condition |
+|--------|-----|-----------|
 | `.csv` | oui | en-tête de colonnes en ligne 1 |
 | `.txt` | oui | **même format qu'un CSV** : en-tête + séparateur |
 | `.json`, `.docx`, `.pdf`, autre | non | fichier signalé (`FormatError`) et sauté |
