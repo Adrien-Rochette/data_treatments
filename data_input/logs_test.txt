@@ -1,0 +1,45 @@
+IDENTIFIANT|adresse_ip_source|SEVERITE|DATE|PORT|PROTOCOLE|action|details
+alice|192.168.1.10|INFO|2026-12-01T08:00:00|443|HTTPS|login_success|{"level": "INFO", "code": 200}
+bob|192.168.1.11|INFO|2026-12-01T08:00:30|80|HTTP|lecture|{"fichier": "index.html", "taille_ko": 12}
+charlie|10.0.0.5|INFO|01/12/2026 08:01:10|22|SSH|login_success|session ouverte
+diane|2001:db8::12|INFO|2026-12-01T08:01:45Z|443|HTTPS|lecture|{"fichier": "rapport.pdf"}
+root|203.0.113.7|ERROR|2026-12-01T08:02:00|22|SSH|login_failed|{"level": "ERROR", "code": 401}
+root|203.0.113.7|ERROR|2026-12-01T08:02:03|22|SSH|login_failed|{"level": "ERROR", "code": 401}
+root|203.0.113.7|ERROR|2026-12-01T08:02:05|22|SSH|login_failed|{"level": "ERROR", "code": 401}
+root|203.0.113.7|ERROR|2026-12-01T08:02:08|22|SSH|login_failed|{"level": "ERROR", "code": 401}
+root|203.0.113.7|ERROR|2026-12-01T08:02:11|22|SSH|login_failed|{"level": "ERROR", "code": 401}
+root|203.0.113.7|CRITICAL|2026-12-01T08:02:14|22|SSH|login_failed|{"level": "CRITICAL", "code": 401, "alerte": "force brute"}
+alice|192.168.1.10|INFO|2026-12-01T08:03:00|443|HTTPS|ecriture|{"fichier": "notes.docx", "taille_ko": 48}
+  BOB  |192.168.1.11|warning|2026-12-01T08:03:30|8080|http|  REQUETE_LENTE  |   Temps de réponse : 2300 ms
+eve|198.51.100.23|WARNING|2026-12-01T08:04:00|3306|TCP|scan_port|{"ports": [21, 22, 23, 3306]}
+eve|198.51.100.23|ERROR|2026-12-01T08:04:02|3306|TCP|login_failed|accès base refusé
+admin|45.155.205.99|ERROR|2026-12-01T08:05:00|22|SSH|login_failed|{"level": "ERROR", "code": 401}
+admin|45.155.205.99|ERROR|2026-12-01T08:05:04|22|SSH|login_failed|{"level": "ERROR", "code": 401}
+admin|45.155.205.99|ERROR|2026-12-01T08:05:09|22|SSH|login_failed|{"level": "ERROR", "code": 401}
+admin|45.155.205.99|ERROR|2026-12-01T08:05:15|22|SSH|login_failed|{"level": "ERROR", "code": 401}
+admin|45.155.205.99|INFO|2026-12-01T08:05:20|22|SSH|login_success|{"level": "INFO", "code": 200}
+guest|192.168.1.30|INFO|01/12/2026 08:06:00|||lecture|
+guest|192.168.1.30|INFO|2026-12-01T08:06:10|53|UDP||
+Charlie|10.0.0.5|Info|2026-12-01T08:07:00|22|ssh|deconnexion|Session Fermée
+diane|2001:db8::12|ERROR|2026-12-01T08:08:00|443|HTTPS|erreur_serveur|{"level": "ERROR", "code": 500, "message": "Internal Server Error"}
+frank|192.168.1.12|ERROR|2026-12-01T08:10:00|22|SSH|login_failed|mot de passe incorrect
+frank|192.168.1.12|ERROR|2026-12-01T08:12:00|22|SSH|login_failed|mot de passe incorrect
+frank|192.168.1.12|ERROR|2026-12-01T08:14:00|22|SSH|login_failed|mot de passe incorrect
+frank|192.168.1.12|ERROR|2026-12-01T08:16:00|22|SSH|login_failed|mot de passe incorrect
+frank|192.168.1.12|ERROR|2026-12-01T08:18:00|22|SSH|login_failed|mot de passe incorrect
+frank|192.168.1.12|INFO|2026-12-01T08:19:00|22|SSH|login_success|session ouverte
+mallory|45.155.205.99|WARNING|2026-12-01T08:20:00|80|HTTP|injection_sql|{"url": "/login?id=1' OR '1'='1", "bloque": true}
+mallory|45.155.205.99|CRITICAL|2026-12-01T08:20:05|80|HTTP|exfiltration|{"level": "CRITICAL", "code": 403, "octets": 104857600}
+
+alice|192.168.1.10|INFO|2026-12-01T08:21:00|443|HTTPS|login_success|{"level": "INFO", "code": 200}
+bob|999.168.1.11|INFO|2026-12-01T08:22:00|80|HTTP|lecture|IP invalide
+charlie|10.0.0.5|FATAL|2026-12-01T08:23:00|22|SSH|lecture|sévérité inconnue
+|192.168.1.20|INFO|2026-12-01T08:24:00|80|HTTP|lecture|identifiant vide
+diane|192.168.1.21|INFO|31/02/2026 08:25:00|443|HTTPS|lecture|date impossible
+eve|192.168.1.22|INFO|2026-12-01T08:26:00|70000|TCP|lecture|port hors limites
+frank|192.168.1.23|INFO|2026-12-01T08:27:00
+guest|192.168.1.24|INFO|2026-12-01T08:28:00|80|HTTP|lecture|trop|de|colonnes
+admin|192.168.1.2|CRITICAL|2026-12-01T08:30:00|22|SSH|service_redemarre|{"service": "sshd", "raison": "mise à jour"}
+alice|192.168.1.10|INFO|2026-12-01T08:31:00|443|HTTPS|deconnexion|{"level": "INFO", "code": 200}
+root|203.0.113.7|ERROR|2026-12-01T08:32:00|22|SSH|login_failed|{json cassé
+root|203.0.113.7|WARNING|2026-12-01T08:32:30|22|SSH|connexion_refusee|[1, 2, 3]
