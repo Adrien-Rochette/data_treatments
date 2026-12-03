@@ -170,15 +170,17 @@ def _evaluate(
 def load_rules_config(chemin: str | Path = FICHIER_SETTINGS) -> dict[str, Any]:
     """Configuration des règles lue dans settings.json.
 
-    Reprend la section "bruteforce" et charge la blacklist indiquée par
-    paths.blacklist (chemin relatif à la racine du projet). Une blacklist
-    introuvable est signalée et remplacée par un ensemble vide.
+    Reprend les sections "bruteforce" et "regles" et charge la blacklist
+    indiquée par paths.blacklist (chemin relatif à la racine du projet). Une
+    blacklist introuvable est signalée et remplacée par un ensemble vide.
+    (Version sans validation ; la CLI utilise app_logengine.config.)
     """
     chemin = Path(chemin)
     with chemin.open(encoding="utf-8") as fichier:
         settings = json.load(fichier)
 
     config: dict[str, Any] = dict(settings.get("bruteforce", {}))
+    config.update(settings.get("regles", {}))
     chemin_blacklist = settings.get("paths", {}).get("blacklist")
     if chemin_blacklist:
         racine = chemin.resolve().parent.parent  # config/settings.json -> racine

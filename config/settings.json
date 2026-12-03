@@ -3,11 +3,13 @@
     "max_failures": 5,
     "window_seconds": 60
   },
+  "regles": {
+    "seuil_erreurs": 20
+  },
   "paths": {
-    "sources": ["data_input/sample"],
-    "generated": "data_input/generated",
+    "sources": ["data_input"],
+    "temp": "data_temp",
     "output": "data_output",
     "blacklist": "config/blacklist.txt"
-  },
-  "levels": ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+  }
 }

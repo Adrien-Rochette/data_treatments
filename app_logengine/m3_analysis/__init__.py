@@ -15,10 +15,12 @@ from .ip_sets import (
     get_error_ips,
     load_blacklist,
 )
+from .stats import StatsFlux, track_stats
 
 __all__ = [
     "AlerteBruteforce",
     "ComparaisonIPs",
+    "StatsFlux",
     "collect_ips",
     "compare_ips",
     "count_by_level",
@@ -29,4 +31,5 @@ __all__ = [
     "is_login_failure",
     "is_login_success",
     "load_blacklist",
+    "track_stats",
 ]

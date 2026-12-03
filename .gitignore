@@ -11,3 +11,7 @@ data_temp/generated/*
 !data_temp/generated/.gitkeep
 data_output/*
 !data_output/.gitkeep
+data_temp/sample/*
+!data_temp/sample/.gitkeep
+data_temp/uploads/
+data_temp/streamlit.log
