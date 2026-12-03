@@ -1,139 +1,158 @@
+"""Détection d'attaques par force brute (échecs de connexion répétés).
+
+Combine une boucle for (parcours du flux) et une boucle while (fenêtre
+glissante), avec break, continue et la clause else des boucles.
+"""
+
 from collections import defaultdict, deque
 from collections.abc import Iterable, Iterator
-from datetime import timezone
-from app_logengine.m2_pipeline import LogNormalise
+from datetime import datetime, timezone
+from typing import TypedDict
+
+from ..m1_ingestion.parser import Payload
+from ..m2_pipeline.transforms import LogNormalise
+
+# Valeurs reconnues dans le payload (comparées après normalisation du module 2).
+ACTIONS_ECHEC = frozenset({"login_failed", "connexion_refusee"})
+ACTIONS_SUCCES = frozenset({"login_success"})
+RESULTATS_ECHEC = frozenset({"echec"})
+RESULTATS_SUCCES = frozenset({"succes", "réussite"})
+TEXTES_ECHEC = frozenset({"échec de connexion"})
+TEXTES_SUCCES = frozenset({"connexion réussie"})
+
+# Clé de suivi : (adresse IP, identifiant utilisateur).
+Cle = tuple[str, str]
+
+
+class AlerteBruteforce(TypedDict):
+    """Alerte émise quand une série d'échecs dépasse le seuil."""
+
+    type: str
+    ip: str
+    utilisateur: str
+    tentatives: int
+    debut: datetime
+    fin: datetime
+    duree: float
+
+
+def _payload_matches(
+    payload: Payload,
+    actions: frozenset[str],
+    resultats: frozenset[str],
+    textes: frozenset[str],
+) -> bool:
+    """Vrai si le payload décrit l'action ou le résultat de connexion cherché."""
+    action = str(payload.get("action", "")).lower()
+    if action in actions:
+        return True
+
+    details = payload.get("details")
+    if (
+        action == "connexion"
+        and isinstance(details, dict)
+        and details.get("resultat") in resultats
+    ):
+        return True
+
+    # for ... else : le else ne s'exécute que si aucune valeur n'a provoqué break.
+    for valeur in payload.values():
+        if (
+            isinstance(valeur, dict)
+            and valeur.get("action") == "connexion"
+            and valeur.get("resultat") in resultats
+        ):
+            break
+        if isinstance(valeur, str) and valeur.lower() in textes:
+            break
+    else:
+        return False
+    return True
 
 
 def is_login_failure(log: LogNormalise) -> bool:
-    """Vérifie si le log correspond à un échec de connexion."""
-
-    payload = log["payload"]
-    action = str(payload.get("action", "")).lower()
-    details = payload.get("details", {})
-
-    if action in ("login_failed", "connexion_refusee"):
-        return True
-
-    if action == "connexion" and isinstance(details, dict):
-        if details.get("resultat") == "echec":
-            return True
-
-    for valeur in payload.values():
-
-        if isinstance(valeur, dict):
-            if valeur.get("action") == "connexion":
-                if valeur.get("resultat") == "echec":
-                    return True
-
-        if isinstance(valeur, str):
-            if valeur.lower() == "échec de connexion":
-                return True
-
-    return False
+    """Vrai si le log correspond à un échec de connexion."""
+    return _payload_matches(
+        log["payload"], ACTIONS_ECHEC, RESULTATS_ECHEC, TEXTES_ECHEC
+    )
 
 
 def is_login_success(log: LogNormalise) -> bool:
-    """Vérifie si le log correspond à une connexion réussie."""
+    """Vrai si le log correspond à une connexion réussie."""
+    return _payload_matches(
+        log["payload"], ACTIONS_SUCCES, RESULTATS_SUCCES, TEXTES_SUCCES
+    )
 
-    payload = log["payload"]
-    action = str(payload.get("action", "")).lower()
-    details = payload.get("details", {})
 
-    if action == "login_success":
-        return True
-
-    if action == "connexion" and isinstance(details, dict):
-        if details.get("resultat") in ("succes", "réussite"):
-            return True
-
-    for valeur in payload.values():
-
-        if isinstance(valeur, str):
-            if valeur.lower() == "connexion réussie":
-                return True
-
-        if isinstance(valeur, dict):
-            if valeur.get("action") == "connexion":
-                if valeur.get("resultat") in ("succes", "réussite"):
-                    return True
-
-    return False
+def _as_utc(date: datetime) -> datetime:
+    """Date avec fuseau UTC (une date sans fuseau est considérée en UTC)."""
+    if date.tzinfo is None:
+        return date.replace(tzinfo=timezone.utc)
+    return date.astimezone(timezone.utc)
 
 
 def detect_bruteforce(
     logs: Iterable[LogNormalise],
     max_failures: int = 5,
-    window_seconds: int = 60
-) -> Iterator[dict]:
-    """Détecte les séries d'échecs de connexion."""
+    window_seconds: int = 60,
+) -> Iterator[AlerteBruteforce]:
+    """Émet une alerte quand max_failures échecs d'un même couple (IP, utilisateur)
+    tombent dans une fenêtre de window_seconds secondes.
 
+    Une connexion réussie remet la série à zéro. Une seule alerte est émise
+    par série ; une nouvelle série peut en déclencher une autre.
+    """
     if max_failures <= 0 or window_seconds <= 0:
-        raise ValueError("Les paramètres doivent être positifs.")
+        raise ValueError("max_failures et window_seconds doivent être positifs.")
 
-    tentatives = defaultdict(deque)
-    alertes = set()
+    tentatives: defaultdict[Cle, deque[datetime]] = defaultdict(deque)
+    alertes: set[Cle] = set()
 
     for log in logs:
-
         ip = log["connexion"][0]
         utilisateur = log["identifiant"]
-        date = log["horodatage"]
-
-        # Uniformisation des fuseaux horaires
-        if date.tzinfo is None:
-            date = date.replace(tzinfo=timezone.utc)
-        else:
-            date = date.astimezone(timezone.utc)
-
+        date = _as_utc(log["horodatage"])
         cle = (ip, utilisateur)
 
-        # Une connexion réussie interrompt la série
+        # Une connexion réussie interrompt la série.
         if is_login_success(log):
             tentatives.pop(cle, None)
             alertes.discard(cle)
             continue
 
-        # On ignore les événements sans rapport
+        # Événement sans rapport avec une connexion échouée.
         if not is_login_failure(log):
             continue
 
         dates = tentatives[cle]
 
-        # Réinitialisation si les logs ne sont pas chronologiques
+        # Logs non chronologiques (ex. début d'un autre fichier) : on repart à zéro.
         if dates and date < dates[-1]:
             dates.clear()
             alertes.discard(cle)
 
-        # Suppression des anciennes tentatives
+        # Fenêtre glissante : on retire les échecs trop anciens.
         while dates:
-
-            duree = (date - dates[0]).total_seconds()
-
-            if duree <= window_seconds:
-                break
-
+            if (date - dates[0]).total_seconds() <= window_seconds:
+                break  # le plus ancien est dans la fenêtre : les suivants aussi
             dates.popleft()
-
         else:
+            # Boucle terminée sans break : la fenêtre est vide, la série
+            # précédente est close et pourra de nouveau être signalée.
             alertes.discard(cle)
 
-        # Ajout du nouvel échec
         dates.append(date)
 
-        # Détection d'une attaque potentielle
-        if len(dates) >= max_failures:
+        if len(dates) < max_failures or cle in alertes:
+            continue
 
-            if cle in alertes:
-                continue
-
-            alertes.add(cle)
-
-            yield {
-                "type": "bruteforce",
-                "ip": ip,
-                "utilisateur": utilisateur,
-                "tentatives": len(dates),
-                "debut": dates[0],
-                "fin": date,
-                "duree": (date - dates[0]).total_seconds()
-            }
+        alertes.add(cle)
+        yield {
+            "type": "bruteforce",
+            "ip": ip,
+            "utilisateur": utilisateur,
+            "tentatives": len(dates),
+            "debut": dates[0],
+            "fin": date,
+            "duree": (date - dates[0]).total_seconds(),
+        }
