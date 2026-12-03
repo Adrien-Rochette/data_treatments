@@ -9,6 +9,11 @@ pic mémoire d'environ 650 Ko.
 
 ## Installation
 
+**Python 3.12+ requis (testé en 3.14).** Les versions figées dans
+`requirements.txt` (numpy, contourpy…) n'existent pas pour Python 3.10 ou 3.11.
+Le package `app_logengine` lui-même reste compatible 3.10 (ruff et mypy le
+vérifient avec cette cible).
+
 ```bash
 python -m venv .venv
 # Windows
