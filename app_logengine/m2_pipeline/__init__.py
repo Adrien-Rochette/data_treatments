@@ -1,22 +1,21 @@
-"""Module 2 — pipeline de transformation et programmation fonctionelle.
-Une fois les logs sous forme d'itérateurs, appliquez une suite de transformations en chaîne.
+"""Module 2 — pipeline : filtrage, routage et normalisation paresseux des logs."""
 
-1.	Filtrage Intelligent :
-o	Utilisez la fonction filter() combinée à des fonctions anonymes 
-    lambda pour exclure les requêtes invalides ou nettoyer les entrées vides 
-    (filter(None, ...) ou prédicats personnalisés). 
+from .chain import ETAPES_PAR_DEFAUT, build_pipeline, run_pipeline
+from .filters import drop_empty, severity_filter, valid_log_filter
+from .router import route_data, route_entry
+from .transforms import LogNormalise, clean_text, normalize, normalize_data
 
-2.	Transformations & Normalisation  :
-o	Utilisez la fonction map() pour appliquer une fonction de normalisation 
-    (nettoyage des chaînes, conversion de la casse, reformatage des f-strings) 
-    sur chaque enregistrement. 
-
-3.	Analyse de Structure :
-o	Remplacer les constructions complexes if-elif-else par le 
-    Structural Pattern Matching (match-case) pour router 
-    les logs selon leur format : 
--   Chaîne brute 
--	Dictionnaire (ex: {'level': 'ERROR', 'code': code}) 
--	Tuples de connexion 
-
-"""
+__all__ = [
+    "ETAPES_PAR_DEFAUT",
+    "LogNormalise",
+    "build_pipeline",
+    "clean_text",
+    "drop_empty",
+    "normalize",
+    "normalize_data",
+    "route_data",
+    "route_entry",
+    "run_pipeline",
+    "severity_filter",
+    "valid_log_filter",
+]
