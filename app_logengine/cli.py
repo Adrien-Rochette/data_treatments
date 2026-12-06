@@ -8,8 +8,8 @@
 
 Le pipeline lit les fichiers UNE seule fois, ligne par ligne :
 
-    M1 read_sources → structure_stream → M2 run_pipeline → M3 track_stats
-       → M4 apply_security_rules → (CSV des alertes) → boucle for
+    M1 read_sources → structure_stream → M2 run_pipeline (→ severity_filter)
+       → M3 track_stats → M4 apply_security_rules → (CSV des alertes) → boucle for
 
 Les statistiques (M3) sont mises à jour au passage et les alertes (M4) sortent
 au fil de l'eau : la mémoire ne dépend pas de la taille des fichiers.
@@ -18,6 +18,7 @@ au fil de l'eau : la mémoire ne dépend pas de la taille des fichiers.
 import argparse
 import io
 import logging
+import os
 import sys
 import time
 import tracemalloc
@@ -26,35 +27,29 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .config import FICHIER_SETTINGS, ConfigError, Settings, load_settings
+from .config import FICHIER_SETTINGS, Settings, load_settings
+from .exceptions import LogEngineError
 from .m1_ingestion import (
-    Bilan,
-    FormatError,
+    IngestionReport,
     list_input_files,
     read_sources,
     simulate,
     structure_stream,
 )
-from .m2_pipeline import run_pipeline
-from .m3_analysis import StatsFlux, compare_ips, track_stats
+from .m2_pipeline import PipelineReport, run_pipeline, severity_filter
+from .m3_analysis import StreamStats, compare_ips, track_stats
 from .m4_audit import export_json, format_report, take_snapshot
-from .m4_rules import (
-    Alerte,
-    BilanRegles,
-    RegleInconnueError,
-    apply_security_rules,
-    get_rule,
-    list_rules,
-)
-from .reporting_local_data_output import (
-    RapportAnalyse,
+from .m4_rules import RulesReport, apply_security_rules, get_rule, list_rules
+from .models import Alert, Severity
+from .reporting import (
+    AnalysisReport,
     build_report,
     export_report_json,
     format_alert,
     format_console,
     tee_alerts_csv,
 )
-from .reporting_local_data_output.exporters import timestamp
+from .reporting.exporters import timestamp
 
 logger = logging.getLogger("app_logengine")
 
@@ -67,10 +62,10 @@ COMMANDES = ("run", "generate", "audit", "regles")
 
 
 @dataclass
-class Resultat:
+class AnalysisResult:
     """Ce que renvoie le pipeline : le rapport et les fichiers écrits."""
 
-    rapport: RapportAnalyse
+    rapport: AnalysisReport
     fichiers_ecrits: list[Path]
 
 
@@ -100,18 +95,20 @@ def run_analysis(
     *,
     regles: Sequence[str] = (),
     surcharges: Mapping[str, Any] | None = None,
+    niveau_min: Severity | None = None,
     dossier_sortie: Path | None = None,
     exporter_json: bool = True,
     exporter_csv: bool = True,
     nb_exemples: int = 10,
-    afficher: Callable[[Alerte], None] | None = None,
+    afficher: Callable[[Alert], None] | None = None,
     mesurer_memoire: bool = False,
-) -> Resultat:
+) -> AnalysisResult:
     """Exécute tout le pipeline M1 → M4 en un seul passage sur les fichiers.
 
     - regles : noms des règles à appliquer (vide = toutes) ;
     - surcharges : réglages qui remplacent ceux de settings.json (None = garder),
       y compris "blacklist" (frozenset) ;
+    - niveau_min : ne garder que les logs au moins aussi graves (None = tous) ;
     - afficher : fonction appelée sur chaque alerte (passée en argument).
     """
     # Les règles sont vérifiées AVANT de lire le moindre fichier.
@@ -125,13 +122,16 @@ def run_analysis(
         tracemalloc.start()
     debut = time.perf_counter()
 
-    bilan = Bilan()
-    stats = StatsFlux()
-    bilan_regles = BilanRegles()
+    bilan = IngestionReport()
+    bilan_pipeline = PipelineReport()
+    stats = StreamStats()
+    bilan_regles = RulesReport()
 
     # Chaîne de générateurs : rien n'est lu avant la boucle for plus bas.
     flux_m1 = structure_stream(read_sources(fichiers, bilan), bilan)
-    flux_m2 = run_pipeline(flux_m1)
+    flux_m2 = run_pipeline(flux_m1, bilan_pipeline)
+    if niveau_min is not None:
+        flux_m2 = severity_filter(flux_m2, *Severity.at_least(niveau_min))
     flux_m3 = track_stats(flux_m2, stats)
     alertes = apply_security_rules(
         *fonctions, logs=flux_m3, bilan=bilan_regles, **config
@@ -141,7 +141,7 @@ def run_analysis(
         alertes = tee_alerts_csv(alertes, chemin_csv)
         fichiers_ecrits.append(chemin_csv)
 
-    exemples: list[Alerte] = []
+    exemples: list[Alert] = []
     try:
         for alerte in alertes:
             if len(exemples) < nb_exemples:  # mémoire bornée : N exemples max
@@ -156,22 +156,27 @@ def run_analysis(
             tracemalloc.stop()
 
     blacklist: frozenset[str] = config["blacklist"]
+    parametres = {
+        **config,
+        "niveau_min": niveau_min.value if niveau_min is not None else None,
+    }
     rapport = build_report(
         fichiers=fichiers,
         bilan=bilan,
+        bilan_pipeline=bilan_pipeline,
         stats=stats,
         comparaison=compare_ips(stats.ips_actives, blacklist),
         blacklist=blacklist,
         bilan_regles=bilan_regles,
         exemples=exemples,
-        parametres=config,
+        parametres=parametres,
         duree=duree,
         pic_memoire=pic,
     )
     if exporter_json:
         chemin_json = sortie / f"rapport_{horodatage}.json"
         fichiers_ecrits.append(export_report_json(rapport, chemin_json))
-    return Resultat(rapport, fichiers_ecrits)
+    return AnalysisResult(rapport, fichiers_ecrits)
 
 
 # --------------------------------------------------------------------------- #
@@ -186,9 +191,9 @@ def _input_files(args: argparse.Namespace, settings: Settings) -> list[Path]:
     return list(resolve_inputs(entrees))
 
 
-def _analyse(
+def _analyze(
     args: argparse.Namespace, settings: Settings, *, exporter: bool
-) -> Resultat | None:
+) -> AnalysisResult | None:
     """Partie commune de run et audit ; None s'il n'y a rien à analyser."""
     fichiers = _input_files(args, settings)
     if not fichiers:
@@ -207,6 +212,7 @@ def _analyse(
             "window_seconds": args.window,
             "seuil_erreurs": args.seuil_erreurs,
         },
+        niveau_min=Severity(args.niveau_min) if args.niveau_min else None,
         dossier_sortie=args.sortie,
         exporter_json=exporter and "json" in args.formats,
         exporter_csv=exporter and "csv" in args.formats,
@@ -219,7 +225,7 @@ def _analyse(
 def cmd_run(args: argparse.Namespace) -> int:
     """Pipeline complet + rapport console, JSON et CSV."""
     settings = load_settings(args.settings)
-    resultat = _analyse(args, settings, exporter=not args.sans_export)
+    resultat = _analyze(args, settings, exporter=not args.sans_export)
     if resultat is None:
         return ERREUR_UTILISATION
     print(format_console(resultat.rapport))
@@ -231,7 +237,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 def cmd_audit(args: argparse.Namespace) -> int:
     """Pipeline puis instantané de globals() (module cli) et locals() (ici)."""
     settings = load_settings(args.settings)
-    resultat = _analyse(args, settings, exporter=False)
+    resultat = _analyze(args, settings, exporter=False)
     if resultat is None:
         return ERREUR_UTILISATION
     rapport = resultat.rapport
@@ -257,7 +263,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
     return OK
 
 
-def cmd_regles(_args: argparse.Namespace) -> int:
+def cmd_rules(_args: argparse.Namespace) -> int:
     """Liste les règles enregistrées avec la première ligne de leur docstring."""
     for nom in list_rules():
         doc = (get_rule(nom).__doc__ or "").strip().splitlines()
@@ -294,6 +300,10 @@ def _add_analysis_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--max-failures", type=_positive, help="échecs avant alerte")
     parser.add_argument("--window", type=_positive, help="fenêtre force brute (s)")
     parser.add_argument("--seuil-erreurs", type=_positive, help="erreurs par IP")
+    parser.add_argument(
+        "--niveau-min", type=str.upper, choices=[n.value for n in Severity],
+        help="n'analyser que les logs au moins aussi graves (défaut : tous)",
+    )
     parser.add_argument(
         "-o", "--sortie", type=Path, help="dossier de sortie (défaut : data_output)"
     )
@@ -351,22 +361,38 @@ def build_parser() -> argparse.ArgumentParser:
     audit.set_defaults(fonction=cmd_audit, formats=[])
 
     regles = sous.add_parser("regles", help="lister les règles de sécurité")
-    regles.set_defaults(fonction=cmd_regles)
+    regles.set_defaults(fonction=cmd_rules)
     return parser
 
 
-def _configure_output(verbosite: int) -> None:
-    """Niveau des messages de log et sortie console robuste aux accents."""
+def _configure_logging(verbosite: int) -> None:
+    """Niveau des messages de log selon -v / -vv."""
     niveau = {0: logging.ERROR, 1: logging.WARNING}.get(verbosite, logging.DEBUG)
     logging.basicConfig(level=niveau, format="%(levelname)s %(name)s : %(message)s")
+
+
+def _configure_console() -> None:
+    """Sortie console robuste aux accents.
+
+    Vers un terminal, l'encodage du terminal est gardé. Vers un tube ou un
+    fichier (Git Bash, redirection « > »), la sortie est écrite en UTF-8 :
+    sous Windows, Python utiliserait sinon cp1252 et un caractère comme « → »
+    ferait planter l'affichage. C'est le comportement par défaut à partir de
+    Python 3.15 (PEP 686). PYTHONIOENCODING, s'il est défini, reste prioritaire.
+    """
     for flux in (sys.stdout, sys.stderr):
-        if isinstance(flux, io.TextIOWrapper):
-            # Une console Windows en cp1252 ne doit pas planter sur un caractère.
+        if not isinstance(flux, io.TextIOWrapper):
+            continue  # sortie remplacée (Jupyter, tests) : on n'y touche pas
+        if flux.isatty() or os.environ.get("PYTHONIOENCODING"):
             flux.reconfigure(errors="replace")
+        else:
+            flux.reconfigure(encoding="utf-8", errors="replace")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Analyse les arguments, lance la sous-commande et renvoie le code de sortie."""
+    # Avant argparse : l'aide et les erreurs d'arguments contiennent des accents.
+    _configure_console()
     arguments = list(sys.argv[1:] if argv is None else argv)
     # Sans sous-commande, on lance run (ex. « python main.py » ou « main.py -v »).
     aide = {"-h", "--help"}
@@ -374,10 +400,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         arguments.insert(_global_options_end(arguments), "run")
 
     args = build_parser().parse_args(arguments)
-    _configure_output(args.verbose)
+    _configure_logging(args.verbose)
     try:
         code: int = args.fonction(args)
-    except (ConfigError, FormatError, RegleInconnueError, ValueError) as erreur:
+    except LogEngineError as erreur:  # erreur prévue : message clair, pas de trace
         print(f"Erreur : {erreur}", file=sys.stderr)
         return ERREUR_UTILISATION
     except OSError as erreur:

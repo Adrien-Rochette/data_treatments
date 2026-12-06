@@ -2,16 +2,9 @@
 
 from collections.abc import Iterable, Iterator
 
-from ..m1_ingestion.parser import Payload
-from ..m1_ingestion.structurer import LogRecord
+from ..models import LogRecord, NormalizedLog, Payload
 
 FORMAT_DATE = "%Y-%m-%d %H:%M:%S"
-
-
-class LogNormalise(LogRecord):
-    """LogRecord nettoyé, avec un résumé lisible sur une ligne."""
-
-    resume: str
 
 
 def clean_text(texte: str) -> str:
@@ -29,11 +22,12 @@ def clean_payload(payload: Payload) -> Payload:
     }
 
 
-def normalize(log: LogRecord) -> LogNormalise:
+def normalize(log: LogRecord) -> NormalizedLog:
     """Nettoie un log : casse, espaces, protocole, et ajoute un résumé f-string."""
     identifiant = clean_text(log["identifiant"]).lower()
     severite = log["severite"].strip().upper()
     ip, port, protocole = log["connexion"]
+    ip = ip.strip()
     protocole = clean_text(protocole).upper() if protocole else None
     texte_port = port if port is not None else "-"
     resume = (
@@ -44,13 +38,13 @@ def normalize(log: LogRecord) -> LogNormalise:
         "identifiant": identifiant,
         "severite": severite,
         "horodatage": log["horodatage"],
-        "connexion": (ip.strip(), port, protocole),
+        "connexion": (ip, port, protocole),
         "payload": clean_payload(log["payload"]),
         "source": log["source"],
         "resume": resume,
     }
 
 
-def normalize_data(flux: Iterable[LogRecord]) -> Iterator[LogNormalise]:
+def normalize_data(flux: Iterable[LogRecord]) -> Iterator[NormalizedLog]:
     """Applique normalize à chaque log du flux, à la demande."""
     return map(normalize, flux)

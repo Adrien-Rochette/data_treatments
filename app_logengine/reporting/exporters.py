@@ -14,25 +14,25 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, TypedDict
 
-from ..m1_ingestion.structurer import Bilan
-from ..m3_analysis.ip_sets import ComparaisonIPs
-from ..m3_analysis.stats import StatsFlux
-from ..m4_rules.engine import BilanRegles
-from ..m4_rules.registry import Alerte
-from ..models import Severity
+from ..m1_ingestion.structurer import IngestionReport
+from ..m2_pipeline.chain import PipelineReport
+from ..m3_analysis.stats import StreamStats
+from ..m4_rules.engine import RulesReport
+from ..models import Alert, IpComparison, Severity
 
 COLONNES_ALERTES = (
     "regle", "niveau", "horodatage", "ip", "utilisateur", "message", "fichier", "ligne"
 )
 
 
-class RapportAnalyse(TypedDict):
+class AnalysisReport(TypedDict):
     """Rapport complet d'une exécution du pipeline (sérialisable en JSON)."""
 
     genere_le: str
     fichiers: list[str]
     fichiers_ignores: list[dict[str, str]]
     lignes: dict[str, Any]
+    pipeline: dict[str, int]
     logs: dict[str, Any]
     ips: dict[str, Any]
     alertes: dict[str, Any]
@@ -45,7 +45,7 @@ def timestamp() -> str:
     return datetime.now().strftime("%Y%m%d_%H%M%S")
 
 
-def alert_row(alerte: Alerte) -> dict[str, Any]:
+def alert_row(alerte: Alert) -> dict[str, Any]:
     """Alerte à plat (source découpée en fichier / ligne), prête pour CSV/JSON."""
     fichier, ligne = alerte["source"]
     return {
@@ -60,7 +60,7 @@ def alert_row(alerte: Alerte) -> dict[str, Any]:
     }
 
 
-def format_alert(alerte: Alerte) -> str:
+def format_alert(alerte: Alert) -> str:
     """Une alerte sur une ligne."""
     fichier, ligne = alerte["source"]
     return (
@@ -72,16 +72,17 @@ def format_alert(alerte: Alerte) -> str:
 def build_report(
     *,
     fichiers: Iterable[Path],
-    bilan: Bilan,
-    stats: StatsFlux,
-    comparaison: ComparaisonIPs,
+    bilan: IngestionReport,
+    bilan_pipeline: PipelineReport,
+    stats: StreamStats,
+    comparaison: IpComparison,
     blacklist: frozenset[str],
-    bilan_regles: BilanRegles,
-    exemples: list[Alerte],
+    bilan_regles: RulesReport,
+    exemples: list[Alert],
     parametres: Mapping[str, Any],
     duree: float,
     pic_memoire: int | None = None,
-) -> RapportAnalyse:
+) -> AnalysisReport:
     """Rassemble les résultats des quatre modules dans un seul rapport."""
     ordre = [niveau.value for niveau in Severity]
     par_niveau = {n: stats.par_niveau[n] for n in ordre if n in stats.par_niveau}
@@ -94,7 +95,12 @@ def build_report(
         "lignes": {
             "valides": bilan.valides,
             "invalides": bilan.invalides,
+            "texte_brut": bilan.textes_bruts,
             "exemples_erreurs": [str(erreur) for erreur in bilan.erreurs],
+        },
+        "pipeline": {
+            "entrees": bilan_pipeline.entrees,
+            "rejetees": bilan_pipeline.rejetees,
         },
         "logs": {
             "total": stats.total,
@@ -142,9 +148,10 @@ def _bar(valeur: int, maximum: int, largeur: int = 30) -> str:
     return "#" * max(1, round(largeur * valeur / maximum)) if valeur else ""
 
 
-def format_console(rapport: RapportAnalyse, *, top: int = 5) -> str:
+def format_console(rapport: AnalysisReport, *, top: int = 5) -> str:
     """Rapport lisible dans un terminal."""
     lignes_m1 = rapport["lignes"]
+    pipeline = rapport["pipeline"]
     logs = rapport["logs"]
     ips = rapport["ips"]
     alertes = rapport["alertes"]
@@ -155,14 +162,17 @@ def format_console(rapport: RapportAnalyse, *, top: int = 5) -> str:
         trait,
         f" RAPPORT LOG-ENGINE — {rapport['genere_le']}",
         trait,
-        f"Fichiers lus      : {', '.join(rapport['fichiers']) or '(aucun)'}",
+        f"Fichiers lus         : {', '.join(rapport['fichiers']) or '(aucun)'}",
     ]
     for ignore in rapport["fichiers_ignores"]:
         sortie.append(f"  ! ignoré : {ignore['fichier']} — {ignore['raison']}")
     sortie += [
-        f"Lignes valides    : {lignes_m1['valides']}",
-        f"Lignes invalides  : {lignes_m1['invalides']}",
-        f"Logs analysés     : {logs['total']}"
+        f"Lignes CSV valides   : {lignes_m1['valides']}",
+        f"Lignes CSV invalides : {lignes_m1['invalides']}",
+        f"Lignes texte brut    : {lignes_m1['texte_brut']}"
+        "  (routées par match-case)",
+        f"Entrées rejetées     : {pipeline['rejetees']}  (pipeline M2)",
+        f"Logs analysés        : {logs['total']}"
         + (f"  (du {logs['debut']} au {logs['fin']})" if logs["debut"] else ""),
         "",
         "Logs par niveau :",
@@ -214,7 +224,7 @@ def format_console(rapport: RapportAnalyse, *, top: int = 5) -> str:
     return "\n".join(sortie)
 
 
-def export_report_json(rapport: RapportAnalyse, chemin: str | Path) -> Path:
+def export_report_json(rapport: AnalysisReport, chemin: str | Path) -> Path:
     """Écrit le rapport en JSON (UTF-8, indenté) et renvoie son chemin."""
     chemin = Path(chemin)
     chemin.parent.mkdir(parents=True, exist_ok=True)
@@ -223,7 +233,7 @@ def export_report_json(rapport: RapportAnalyse, chemin: str | Path) -> Path:
     return chemin
 
 
-def tee_alerts_csv(alertes: Iterable[Alerte], chemin: str | Path) -> Iterator[Alerte]:
+def tee_alerts_csv(alertes: Iterable[Alert], chemin: str | Path) -> Iterator[Alert]:
     """Écrit chaque alerte dans un CSV puis la renvoie, une à une.
 
     Le fichier est créé au premier next() et fermé à la fin du flux (ou si le

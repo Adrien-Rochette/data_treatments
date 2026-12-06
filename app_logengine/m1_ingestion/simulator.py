@@ -7,9 +7,11 @@ from collections.abc import Iterator
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from .readers import FormatError, is_supported, read_header
+from ..exceptions import ConfigError, FormatError
+from ..models import Severity
+from ..utils import RACINE_PROJET
+from .readers import is_supported, read_header
 
-RACINE_PROJET = Path(__file__).resolve().parents[2]
 DOSSIER_ENTREE = RACINE_PROJET / "data_input"
 DOSSIER_TEMP = RACINE_PROJET / "data_temp"
 
@@ -29,8 +31,8 @@ IPS_NORMALES = [f"192.168.1.{i}" for i in range(2, 40)] + ["10.0.0.5", "2001:db8
 IPS_ATTAQUANTES = ["203.0.113.7", "198.51.100.23", "45.155.205.99"]
 PORTS = ["22", "80", "443", "3306", "8080"]
 PROTOCOLES = ["TCP", "UDP", "SSH", "HTTP"]
-SEVERITES = ["INFO", "WARNING", "ERROR", "CRITICAL"]
-POIDS_SEVERITES = [70, 15, 10, 5]
+SEVERITES = [niveau.value for niveau in Severity]  # INFO … CRITICAL
+POIDS_SEVERITES = [70, 15, 10, 5]  # un poids par niveau, dans le même ordre
 ACTIONS = ["lecture", "ecriture", "connexion", "deconnexion", "sauvegarde"]
 MESSAGES = ["connexion réussie", "fichier lu", "requête lente", "service redémarré"]
 
@@ -46,7 +48,10 @@ VALEURS_INVALIDES = {
 def read_input_header(
     dossier: str | Path = DOSSIER_ENTREE,
 ) -> tuple[list[str], str] | None:
-    """En-tête et séparateur du premier .csv/.txt valide de data_input, sinon None."""
+    """En-tête et séparateur du premier .csv/.txt tabulaire de data_input, sinon None.
+
+    Les fichiers de texte brut (sans en-tête) sont sautés.
+    """
     for chemin in sorted(Path(dossier).glob("*")):
         if not (chemin.is_file() and is_supported(chemin)):
             continue
@@ -151,12 +156,16 @@ def simulate(
     racine: str | Path = DOSSIER_TEMP,
     dossier_entree: str | Path = DOSSIER_ENTREE,
 ) -> Path:
-    """Écrit un CSV simulé de nb_lignes lignes et renvoie son chemin."""
+    """Écrit un CSV simulé de nb_lignes lignes et renvoie son chemin.
+
+    Lève ConfigError si le dossier de destination est dans data_input (le jeu
+    de test fourni ne doit jamais être modifié).
+    """
     if nb_lignes < 0:
         raise ValueError("le nombre de lignes doit être positif")
     dossier = output_dir(nb_lignes, racine)
     if dossier.resolve().is_relative_to(Path(dossier_entree).resolve()):
-        raise ValueError("le simulateur ne doit jamais écrire dans data_input")
+        raise ConfigError("le simulateur ne doit jamais écrire dans data_input")
     dossier.mkdir(parents=True, exist_ok=True)
 
     en_tete = read_input_header(dossier_entree)

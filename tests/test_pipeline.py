@@ -1,19 +1,22 @@
 """Tests du module 2 — pipeline."""
 
 from collections.abc import Iterable, Iterator
-from datetime import datetime
+from datetime import datetime, timezone
 from itertools import count, islice
 from pathlib import Path
 
 import pytest
 
 from app_logengine.m1_ingestion import (
-    Bilan,
+    IngestionReport,
     LogRecord,
+    TextLine,
     read_sources,
     structure_stream,
 )
 from app_logengine.m2_pipeline import (
+    IP_INCONNUE,
+    PipelineReport,
     build_pipeline,
     clean_text,
     drop_empty,
@@ -111,10 +114,49 @@ def test_route_chaine_brute() -> None:
 
 @pytest.mark.parametrize(
     "inconnue",
-    [42, ["a", "b"], ("10.0.0.1", "22", "SSH"), "trop court", "hier ERROR 1.2.3.4 bob"],
+    [
+        42,
+        ["a", "b"],
+        ["10.0.0.1", 22, "SSH"],  # une liste n'est pas un tuple de connexion
+        ("10.0.0.1", "22", "SSH"),
+        "trop court",
+        "hier ERROR 1.2.3.4 bob",
+        {"level": "ERROR", "code": 500, "date": "hier"},  # date illisible
+    ],
 )
 def test_route_format_inconnu(inconnue: object) -> None:
     assert route_entry(inconnue) is None
+
+
+def test_route_exemple_de_l_enonce_sans_ip() -> None:
+    record = route_entry({"level": "ERROR", "code": 500})
+    assert record is not None
+    assert record["connexion"] == (IP_INCONNUE, None, None)  # gardé, pas rejeté
+    assert record["horodatage"].tzinfo is timezone.utc  # date de réception
+    assert record["payload"] == {"details": {"code": 500}}
+
+
+def test_route_dictionnaire_date_fournie() -> None:
+    record = route_entry({"level": "info", "code": 200, "date": "2026-12-01T08:00:00"})
+    assert record is not None
+    assert record["horodatage"] == datetime(2026, 12, 1, 8, 0, 0)
+
+
+@pytest.mark.parametrize(
+    ("texte", "attendu"),
+    [
+        ("2026-12-01T08:00:00 ERROR 10.0.0.1 root échec", ("root", "10.0.0.1")),
+        ('{"level": "ERROR", "code": 500, "user": "bob"}', ("bob", IP_INCONNUE)),
+        ('["10.0.0.9", 22, "SSH"]', ("inconnu", "10.0.0.9")),  # tableau -> tuple
+    ],
+)
+def test_route_textline_selon_son_contenu(
+    texte: str, attendu: tuple[str, str]
+) -> None:
+    record = route_entry(TextLine("syslog.txt", 7, texte))
+    assert record is not None
+    assert (record["identifiant"], record["connexion"][0]) == attendu
+    assert record["source"] == ("syslog.txt", 7)  # l'origine est gardée
 
 
 # --- transforms.py ----------------------------------------------------------
@@ -173,20 +215,50 @@ def test_run_pipeline_formats_melanges() -> None:
         None,
         "",
         {"level": "ERROR", "code": 500, "ip": "10.0.0.5"},
-        {"level": "ERROR", "code": 500},  # sans IP : rejeté par le filtre
+        {"level": "ERROR", "code": 500},  # exemple de l'énoncé : gardé, IP inconnue
         ("10.0.0.1", 22, "ssh"),
         "2026-12-01T08:00:00 ERROR 203.0.113.7 root échec",
+        "2026-12-01T08:00:00 FATAL 203.0.113.7 root échec",  # sévérité inconnue
         "ligne illisible",
         42,
     ]
-    sortie = list(run_pipeline(flux))
+    bilan = PipelineReport()
+    sortie = list(run_pipeline(flux, bilan))
     assert [x["connexion"][0] for x in sortie] == [
         "192.168.1.10",
         "10.0.0.5",
+        IP_INCONNUE,
         "10.0.0.1",
         "203.0.113.7",
     ]
     assert all("resume" in x for x in sortie)
+    assert (bilan.entrees, bilan.sorties, bilan.rejetees) == (10, 5, 5)
+
+
+def test_pipeline_report_reste_paresseux() -> None:
+    bilan = PipelineReport()
+    flux = run_pipeline((log(identifiant=f"user{n}") for n in count()), bilan)
+    assert bilan.entrees == 0  # rien n'est lu avant le parcours
+    list(islice(flux, 2))
+    assert (bilan.entrees, bilan.sorties) == (2, 2)
+
+
+def test_fichier_texte_brut_de_m1_a_m2(tmp_path: Path) -> None:
+    fichier = tmp_path / "syslog.txt"
+    fichier.write_text(
+        "2026-12-01T08:00:00 INFO 192.168.1.10 Alice connexion réussie\n"
+        '{"level": "CRITICAL", "code": 503, "date": "2026-12-01T08:00:05"}\n'
+        "texte libre sans date\n",
+        encoding="utf-8",
+    )
+    bilan = IngestionReport()
+    bilan_m2 = PipelineReport()
+    flux_m1 = structure_stream(read_sources([fichier], bilan), bilan)
+    sortie = list(run_pipeline(flux_m1, bilan_m2))
+    assert bilan.textes_bruts == 3
+    assert bilan_m2.rejetees == 1
+    assert [x["identifiant"] for x in sortie] == ["alice", "inconnu"]
+    assert [x["source"] for x in sortie] == [("syslog.txt", 1), ("syslog.txt", 2)]
 
 
 def test_module_1_puis_module_2(tmp_path: Path) -> None:
@@ -198,7 +270,7 @@ def test_module_1_puis_module_2(tmp_path: Path) -> None:
         "root;203.0.113.7;ERROR;01/12/2026 08:00:02;22;SSH;échec\n",
         encoding="utf-8",
     )
-    bilan = Bilan()
+    bilan = IngestionReport()
     sortie = list(run_pipeline(structure_stream(read_sources([fichier], bilan), bilan)))
     assert (bilan.valides, bilan.invalides) == (2, 1)
     assert [x["identifiant"] for x in sortie] == ["alice", "root"]

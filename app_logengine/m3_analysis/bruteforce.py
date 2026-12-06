@@ -1,16 +1,21 @@
 """Détection d'attaques par force brute (échecs de connexion répétés).
 
-Combine une boucle for (parcours du flux) et une boucle while (fenêtre
-glissante), avec break, continue et la clause else des boucles.
+Une seule implémentation, BruteforceTracker, utilisée à la fois par
+detect_bruteforce (sur tout un flux) et par la règle « bruteforce » du
+module 4 (log par log). Boucles utilisées :
+
+- for (parcours du flux) + continue (log sans intérêt) : detect_bruteforce ;
+- while + break + else (fenêtre glissante) : slide_window ;
+- for + break + else (recherche dans le payload) : _payload_matches.
 """
 
+from bisect import insort
 from collections import defaultdict, deque
 from collections.abc import Iterable, Iterator
-from datetime import datetime, timezone
-from typing import TypedDict
+from datetime import datetime
 
-from ..m1_ingestion.parser import Payload
-from ..m2_pipeline.transforms import LogNormalise
+from ..models import BruteforceAlert, NormalizedLog, Payload
+from ..utils import as_utc
 
 # Valeurs reconnues dans le payload (comparées après normalisation du module 2).
 ACTIONS_ECHEC = frozenset({"login_failed", "connexion_refusee"})
@@ -20,20 +25,12 @@ RESULTATS_SUCCES = frozenset({"succes", "réussite"})
 TEXTES_ECHEC = frozenset({"échec de connexion"})
 TEXTES_SUCCES = frozenset({"connexion réussie"})
 
+# Tous les N logs observés, les couples (IP, utilisateur) inactifs sont oubliés :
+# la mémoire reste bornée même sur un flux sans fin.
+INTERVALLE_PURGE = 10_000
+
 # Clé de suivi : (adresse IP, identifiant utilisateur).
-Cle = tuple[str, str]
-
-
-class AlerteBruteforce(TypedDict):
-    """Alerte émise quand une série d'échecs dépasse le seuil."""
-
-    type: str
-    ip: str
-    utilisateur: str
-    tentatives: int
-    debut: datetime
-    fin: datetime
-    duree: float
+Key = tuple[str, str]
 
 
 def _payload_matches(
@@ -70,89 +67,136 @@ def _payload_matches(
     return True
 
 
-def is_login_failure(log: LogNormalise) -> bool:
+def is_login_failure(log: NormalizedLog) -> bool:
     """Vrai si le log correspond à un échec de connexion."""
     return _payload_matches(
         log["payload"], ACTIONS_ECHEC, RESULTATS_ECHEC, TEXTES_ECHEC
     )
 
 
-def is_login_success(log: LogNormalise) -> bool:
+def is_login_success(log: NormalizedLog) -> bool:
     """Vrai si le log correspond à une connexion réussie."""
     return _payload_matches(
         log["payload"], ACTIONS_SUCCES, RESULTATS_SUCCES, TEXTES_SUCCES
     )
 
 
-def _as_utc(date: datetime) -> datetime:
-    """Date avec fuseau UTC (une date sans fuseau est considérée en UTC)."""
-    if date.tzinfo is None:
-        return date.replace(tzinfo=timezone.utc)
-    return date.astimezone(timezone.utc)
+def slide_window(
+    dates: deque[datetime], date: datetime, window_seconds: float
+) -> bool:
+    """Ajoute date à la fenêtre glissante (triée) et retire les dates trop anciennes.
+
+    Renvoie True si la série précédente est close (fenêtre vide avant l'ajout).
+
+    - léger désordre (moins d'une fenêtre, ex. deux sources fusionnées) : la
+      date est insérée à sa place, la série continue ;
+    - retour en arrière de plus d'une fenêtre (ex. fichier suivant plus
+      ancien) : la série repart de zéro.
+    """
+    if dates and (dates[-1] - date).total_seconds() > window_seconds:
+        dates.clear()
+    reference = max(date, dates[-1]) if dates else date
+
+    serie_close = False
+    while dates:
+        if (reference - dates[0]).total_seconds() <= window_seconds:
+            break  # le plus ancien est dans la fenêtre : les suivants aussi
+        dates.popleft()
+    else:
+        # Boucle terminée sans break : la fenêtre est vide, la série
+        # précédente est close et pourra de nouveau être signalée.
+        serie_close = True
+    insort(dates, date)  # garde la fenêtre triée même si date arrive en retard
+    return serie_close
+
+
+class BruteforceTracker:
+    """Suivi des échecs de connexion par couple (IP, utilisateur).
+
+    Alerte quand max_failures échecs d'un même couple tombent dans une fenêtre
+    de window_seconds secondes. Une connexion réussie remet la série à zéro.
+    Une seule alerte par série ; une nouvelle série peut en déclencher une autre.
+    """
+
+    def __init__(
+        self,
+        max_failures: int = 5,
+        window_seconds: int = 60,
+        intervalle_purge: int = INTERVALLE_PURGE,
+    ) -> None:
+        if max_failures <= 0 or window_seconds <= 0 or intervalle_purge <= 0:
+            raise ValueError(
+                "max_failures, window_seconds et intervalle_purge doivent être "
+                "positifs."
+            )
+        self.max_failures = max_failures
+        self.window_seconds = window_seconds
+        self.intervalle_purge = intervalle_purge
+        self.fenetres: defaultdict[Key, deque[datetime]] = defaultdict(deque)
+        self.signalees: set[Key] = set()
+        self._observes = 0
+
+    def observe(self, log: NormalizedLog) -> BruteforceAlert | None:
+        """Prend en compte un log ; renvoie une alerte si le seuil est atteint."""
+        cle = (log["connexion"][0], log["identifiant"])
+        date = as_utc(log["horodatage"])
+        self._observes += 1
+        if self._observes % self.intervalle_purge == 0:
+            self.purge(date)
+
+        if is_login_success(log):  # une connexion réussie interrompt la série
+            self.fenetres.pop(cle, None)
+            self.signalees.discard(cle)
+            return None
+        if not is_login_failure(log):
+            return None
+
+        dates = self.fenetres[cle]
+        if slide_window(dates, date, self.window_seconds):
+            self.signalees.discard(cle)
+        if len(dates) < self.max_failures or cle in self.signalees:
+            return None
+
+        self.signalees.add(cle)
+        return {
+            "type": "bruteforce",
+            "ip": cle[0],
+            "utilisateur": cle[1],
+            "tentatives": len(dates),
+            "debut": dates[0],
+            "fin": dates[-1],
+            "duree": (dates[-1] - dates[0]).total_seconds(),
+        }
+
+    def purge(self, maintenant: datetime) -> int:
+        """Oublie les couples dont le dernier échec est sorti de la fenêtre.
+
+        Sans effet sur les détections : leur prochain échec aurait de toute
+        façon trouvé une fenêtre vide. Renvoie le nombre de couples oubliés.
+        """
+        expires = [
+            cle
+            for cle, dates in self.fenetres.items()
+            if not dates
+            or (maintenant - dates[-1]).total_seconds() > self.window_seconds
+        ]
+        for cle in expires:
+            del self.fenetres[cle]
+            self.signalees.discard(cle)
+        return len(expires)
 
 
 def detect_bruteforce(
-    logs: Iterable[LogNormalise],
+    logs: Iterable[NormalizedLog],
     max_failures: int = 5,
     window_seconds: int = 60,
-) -> Iterator[AlerteBruteforce]:
+) -> Iterator[BruteforceAlert]:
     """Émet une alerte quand max_failures échecs d'un même couple (IP, utilisateur)
-    tombent dans une fenêtre de window_seconds secondes.
-
-    Une connexion réussie remet la série à zéro. Une seule alerte est émise
-    par série ; une nouvelle série peut en déclencher une autre.
+    tombent dans une fenêtre de window_seconds secondes (voir BruteforceTracker).
     """
-    if max_failures <= 0 or window_seconds <= 0:
-        raise ValueError("max_failures et window_seconds doivent être positifs.")
-
-    tentatives: defaultdict[Cle, deque[datetime]] = defaultdict(deque)
-    alertes: set[Cle] = set()
-
+    suivi = BruteforceTracker(max_failures, window_seconds)
     for log in logs:
-        ip = log["connexion"][0]
-        utilisateur = log["identifiant"]
-        date = _as_utc(log["horodatage"])
-        cle = (ip, utilisateur)
-
-        # Une connexion réussie interrompt la série.
-        if is_login_success(log):
-            tentatives.pop(cle, None)
-            alertes.discard(cle)
-            continue
-
-        # Événement sans rapport avec une connexion échouée.
-        if not is_login_failure(log):
-            continue
-
-        dates = tentatives[cle]
-
-        # Logs non chronologiques (ex. début d'un autre fichier) : on repart à zéro.
-        if dates and date < dates[-1]:
-            dates.clear()
-            alertes.discard(cle)
-
-        # Fenêtre glissante : on retire les échecs trop anciens.
-        while dates:
-            if (date - dates[0]).total_seconds() <= window_seconds:
-                break  # le plus ancien est dans la fenêtre : les suivants aussi
-            dates.popleft()
-        else:
-            # Boucle terminée sans break : la fenêtre est vide, la série
-            # précédente est close et pourra de nouveau être signalée.
-            alertes.discard(cle)
-
-        dates.append(date)
-
-        if len(dates) < max_failures or cle in alertes:
-            continue
-
-        alertes.add(cle)
-        yield {
-            "type": "bruteforce",
-            "ip": ip,
-            "utilisateur": utilisateur,
-            "tentatives": len(dates),
-            "debut": dates[0],
-            "fin": date,
-            "duree": (date - dates[0]).total_seconds(),
-        }
+        alerte = suivi.observe(log)
+        if alerte is None:
+            continue  # log sans rapport, ou série encore sous le seuil
+        yield alerte

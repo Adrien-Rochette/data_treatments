@@ -1,7 +1,22 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "log-engine"
-version = "0.1.0"
-requires-python = ">=3.12"
+version = "1.0.0"
+description = "Moteur d'analyse de flux de logs de sécurité (projet final ING3)"
+readme = "README.md"
+requires-python = ">=3.10"
+# Le moteur n'utilise que la bibliothèque standard ; requirements.txt fige en
+# plus les outils (pytest, ruff, mypy), Jupyter et Streamlit.
+dependencies = []
+
+[project.scripts]
+log-engine = "app_logengine.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["app_logengine*"]
 
 [tool.ruff]
 line-length = 88

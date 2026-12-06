@@ -10,30 +10,24 @@ règles examinent un log avant que le suivant soit lu.
 """
 
 import inspect
-import json
 import logging
 from collections import defaultdict
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
-from ..m2_pipeline.transforms import LogNormalise
-from ..m3_analysis.ip_sets import load_blacklist
+from ..models import Alert, NormalizedLog
 from . import builtin  # noqa: F401  (import = enregistrement des règles intégrées)
-from .registry import REGLES, Alerte, Etat, Regle, get_rule, rule_name
+from .registry import REGLES, Rule, RuleState, get_rule, rule_name
 
 logger = logging.getLogger(__name__)
-
-RACINE_PROJET = Path(__file__).resolve().parents[2]
-FICHIER_SETTINGS = RACINE_PROJET / "config" / "settings.json"
 
 # Paramètres qui permettent de recevoir un argument nommé.
 _NOMMABLES = (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
 
 
 @dataclass
-class BilanRegles:
+class RulesReport:
     """Compte rendu d'une exécution du moteur."""
 
     regles: tuple[str, ...] = ()
@@ -53,16 +47,16 @@ class BilanRegles:
 
 
 @dataclass
-class _RegleActive:
+class _ActiveRule:
     """Une règle prête à tourner : nom, fonction, paramètres et mémoire."""
 
     nom: str
-    fonction: Regle
+    fonction: Rule
     parametres: dict[str, Any]
-    etat: Etat = field(default_factory=dict)
+    etat: RuleState = field(default_factory=dict)
 
 
-def resolve_rules(*regles: Regle | str) -> list[tuple[str, Regle]]:
+def resolve_rules(*regles: Rule | str) -> list[tuple[str, Rule]]:
     """(nom, fonction) de chaque règle ; aucune règle = tout le registre.
 
     Les noms en double reçoivent un suffixe (#2, #3…) pour rester distincts.
@@ -70,7 +64,7 @@ def resolve_rules(*regles: Regle | str) -> list[tuple[str, Regle]]:
     if not regles:
         return sorted(REGLES.items())
 
-    resolues: list[tuple[str, Regle]] = []
+    resolues: list[tuple[str, Rule]] = []
     noms: set[str] = set()
     for regle in regles:
         match regle:
@@ -92,7 +86,7 @@ def resolve_rules(*regles: Regle | str) -> list[tuple[str, Regle]]:
     return resolues
 
 
-def rule_parameters(regle: Regle, config: Mapping[str, Any]) -> dict[str, Any]:
+def rule_parameters(regle: Rule, config: Mapping[str, Any]) -> dict[str, Any]:
     """Sous-ensemble de config que la règle accepte (introspection).
 
     Les deux premiers paramètres (log, etat) sont fournis par le moteur ;
@@ -109,27 +103,27 @@ def rule_parameters(regle: Regle, config: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def apply_security_rules(
-    *regles: Regle | str,
-    logs: Iterable[LogNormalise],
-    bilan: BilanRegles | None = None,
+    *regles: Rule | str,
+    logs: Iterable[NormalizedLog],
+    bilan: RulesReport | None = None,
     **config: Any,
-) -> Iterator[Alerte]:
+) -> Iterator[Alert]:
     """Applique les règles à chaque log et produit les alertes au fil de l'eau.
 
     Exemple :
         apply_security_rules(rule_bruteforce, "critical", logs=flux,
                              max_failures=3, blacklist=frozenset({...}))
 
-    Les règles sont vérifiées tout de suite (TypeError, RegleInconnueError) ;
+    Les règles sont vérifiées tout de suite (TypeError, UnknownRuleError) ;
     les logs ne sont lus qu'au parcours du résultat. Une règle qui lève une
     exception est désactivée et notée dans bilan.erreurs : les autres
     continuent. Le bilan, s'il est donné, est rempli pendant le parcours.
     """
     if bilan is None:
-        bilan = BilanRegles()
+        bilan = RulesReport()
 
     actives = [
-        _RegleActive(nom, fonction, rule_parameters(fonction, config))
+        _ActiveRule(nom, fonction, rule_parameters(fonction, config))
         for nom, fonction in resolve_rules(*regles)
     ]
     utilises = {cle for active in actives for cle in active.parametres}
@@ -144,8 +138,8 @@ def apply_security_rules(
 
 
 def _evaluate(
-    actives: list[_RegleActive], logs: Iterable[LogNormalise], bilan: BilanRegles
-) -> Iterator[Alerte]:
+    actives: list[_ActiveRule], logs: Iterable[NormalizedLog], bilan: RulesReport
+) -> Iterator[Alert]:
     """Boucle du moteur : un passage sur le flux, toutes les règles par log."""
     for log in logs:
         bilan.logs_analyses += 1
@@ -165,28 +159,3 @@ def _evaluate(
                 continue
             bilan.alertes_par_regle[active.nom] += 1
             yield alerte
-
-
-def load_rules_config(chemin: str | Path = FICHIER_SETTINGS) -> dict[str, Any]:
-    """Configuration des règles lue dans settings.json.
-
-    Reprend les sections "bruteforce" et "regles" et charge la blacklist
-    indiquée par paths.blacklist (chemin relatif à la racine du projet). Une
-    blacklist introuvable est signalée et remplacée par un ensemble vide.
-    (Version sans validation ; la CLI utilise app_logengine.config.)
-    """
-    chemin = Path(chemin)
-    with chemin.open(encoding="utf-8") as fichier:
-        settings = json.load(fichier)
-
-    config: dict[str, Any] = dict(settings.get("bruteforce", {}))
-    config.update(settings.get("regles", {}))
-    chemin_blacklist = settings.get("paths", {}).get("blacklist")
-    if chemin_blacklist:
-        racine = chemin.resolve().parent.parent  # config/settings.json -> racine
-        try:
-            config["blacklist"] = load_blacklist(racine / chemin_blacklist)
-        except OSError as erreur:
-            logger.warning("Blacklist non chargée : %s", erreur)
-            config["blacklist"] = frozenset()
-    return config

@@ -2,6 +2,9 @@
 
 import csv
 import json
+import subprocess
+import sys
+from collections import Counter
 from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,31 +12,41 @@ from pathlib import Path
 import pytest
 
 from app_logengine.cli import build_parser, main, resolve_inputs, run_analysis
-from app_logengine.config import ConfigError, load_settings, parse_settings
-from app_logengine.m1_ingestion import read_sources, structure_stream
-from app_logengine.m1_ingestion.parser import SEVERITES
-from app_logengine.m2_pipeline import LogNormalise, run_pipeline
-from app_logengine.m3_analysis import (
-    StatsFlux,
-    collect_ips,
-    count_by_level,
-    count_by_user,
-    track_stats,
+from app_logengine.config import load_settings, parse_settings
+from app_logengine.exceptions import (
+    ConfigError,
+    FormatError,
+    LogEngineError,
+    ParseError,
+    UnknownRuleError,
 )
-from app_logengine.models import NIVEAUX, Severity
-from app_logengine.reporting_local_data_output import (
+from app_logengine.m1_ingestion import read_sources, structure_stream
+from app_logengine.m1_ingestion.parser import SEVERITES as SEVERITES_PARSER
+from app_logengine.m2_pipeline import NormalizedLog, run_pipeline
+from app_logengine.m3_analysis import StreamStats, track_stats
+from app_logengine.models import SEVERITES, Severity
+from app_logengine.reporting import (
     export_report_json,
     format_console,
     tee_alerts_csv,
 )
+from app_logengine.utils import RACINE_PROJET
 
 # --------------------------------------------------------------------------- #
 # models
 # --------------------------------------------------------------------------- #
 
 
-def test_severity_alignee_sur_le_parser() -> None:
-    assert {niveau.value for niveau in Severity} == SEVERITES == NIVEAUX
+def test_severity_source_unique() -> None:
+    assert {niveau.value for niveau in Severity} == SEVERITES
+    assert SEVERITES_PARSER is SEVERITES  # le parser n'a pas sa propre copie
+
+
+@pytest.mark.parametrize(
+    "exception", [ConfigError, FormatError, ParseError, UnknownRuleError]
+)
+def test_exceptions_heritent_de_logengineerror(exception: type[Exception]) -> None:
+    assert issubclass(exception, LogEngineError)
 
 
 def test_severity_from_text_et_ordre() -> None:
@@ -120,24 +133,25 @@ def test_settings_du_projet_valide() -> None:
 # --------------------------------------------------------------------------- #
 
 
-def test_track_stats_identique_aux_compteurs(log_file: Path) -> None:
-    def logs() -> Iterator[LogNormalise]:
+def test_track_stats_un_seul_passage(log_file: Path) -> None:
+    def logs() -> Iterator[NormalizedLog]:
         """Nouveau flux à chaque appel (un générateur ne se lit qu'une fois)."""
         return run_pipeline(structure_stream(read_sources([log_file])))
 
-    stats = StatsFlux()
+    stats = StreamStats()
     sortie = list(track_stats(logs(), stats))
     assert len(sortie) == stats.total == 7
-    assert dict(stats.par_niveau) == count_by_level(logs())
-    assert dict(stats.par_utilisateur) == count_by_user(logs())
-    assert (stats.ips_actives, stats.ips_erreur) == collect_ips(logs())
+    assert stats.par_niveau == Counter(x["severite"] for x in logs())
+    assert stats.par_utilisateur == Counter(x["identifiant"] for x in logs())
+    assert stats.ips_actives == {x["connexion"][0] for x in logs()}
+    assert stats.ips_erreur == {"203.0.113.7", "10.0.0.5"}
     assert stats.top_users(1) == [("admin", 5)]
     assert stats.debut == datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc)
     assert stats.fin == datetime(2026, 12, 1, 8, 3, tzinfo=timezone.utc)
 
 
 def test_track_stats_est_paresseux() -> None:
-    stats = StatsFlux()
+    stats = StreamStats()
     flux = track_stats(iter(()), stats)
     assert stats.total == 0 and next(flux, None) is None
 
@@ -159,6 +173,8 @@ def test_run_analysis(projet: Path, tmp_path: Path) -> None:
     rapport = resultat.rapport
     assert rapport["lignes"]["valides"] == 7
     assert rapport["lignes"]["invalides"] == 1
+    assert rapport["lignes"]["texte_brut"] == 0
+    assert rapport["pipeline"] == {"entrees": 7, "rejetees": 0}
     assert rapport["logs"]["par_niveau"] == {"INFO": 1, "ERROR": 5, "CRITICAL": 1}
     assert rapport["ips"]["intersection"] == ["203.0.113.7"]
     assert rapport["ips"]["erreurs_par_ip"] == {"203.0.113.7": 5, "10.0.0.5": 1}
@@ -171,6 +187,7 @@ def test_run_analysis(projet: Path, tmp_path: Path) -> None:
     assert sorted(vues) == sorted(rapport["alertes"]["par_regle"])
     assert rapport["performance"]["pic_memoire_ko"] is not None
     assert "blacklist" not in rapport["parametres"]
+    assert rapport["parametres"]["niveau_min"] is None
 
     # Fichiers écrits dans le dossier output de settings.json.
     csv_alertes, json_rapport = resultat.fichiers_ecrits
@@ -211,6 +228,19 @@ def test_run_analysis_blacklist_surchargee(projet: Path) -> None:
     assert rapport["alertes"]["par_regle"] == {"blacklisted_ip": 1}
 
 
+def test_run_analysis_niveau_min(projet: Path) -> None:
+    settings = load_settings(projet)
+    rapport = run_analysis(
+        list(resolve_inputs(settings.paths.sources)),
+        settings,
+        niveau_min=Severity.ERROR,
+        exporter_csv=False,
+        exporter_json=False,
+    ).rapport
+    assert rapport["logs"]["par_niveau"] == {"ERROR": 5, "CRITICAL": 1}
+    assert rapport["parametres"]["niveau_min"] == "ERROR"
+
+
 def test_resolve_inputs(tmp_path: Path, log_file: Path) -> None:
     (tmp_path / "notes.json").write_text("{}", encoding="utf-8")
     assert list(resolve_inputs([tmp_path])) == [log_file]  # dossier : .csv/.txt
@@ -237,7 +267,7 @@ def test_export_et_format_console(projet: Path, tmp_path: Path) -> None:
         exporter_json=False,
     ).rapport
     texte = format_console(rapport)
-    assert "Lignes invalides  : 1" in texte
+    assert "Lignes CSV invalides : 1" in texte
     assert "203.0.113.7" in texte
     chemin = export_report_json(rapport, tmp_path / "r.json")
     assert json.loads(chemin.read_text("utf-8"))["fichiers"] == ["logs.csv"]
@@ -282,6 +312,37 @@ def test_main_erreurs_utilisateur(
     assert main(["-s", str(projet), "run", str(tmp_path / "vide")]) == 2
     with pytest.raises(SystemExit):
         main(["run", "--max-failures", "0"])
+    with pytest.raises(SystemExit):
+        main(["run", "--niveau-min", "FATAL"])
+
+
+def test_bug_non_deguise_en_erreur_utilisateur(
+    projet: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Une exception qui n'est pas une LogEngineError est un bug : elle remonte.
+    def boum(*args: object, **kwargs: object) -> None:
+        raise ValueError("bug interne")
+
+    monkeypatch.setattr("app_logengine.cli.run_analysis", boum)
+    with pytest.raises(ValueError, match="bug interne"):
+        main(["-s", str(projet), "--sans-export"])
+
+
+@pytest.mark.parametrize(
+    "commande",
+    [["main.py"], ["-m", "app_logengine"]],
+)
+def test_code_de_sortie_transmis_au_systeme(
+    tmp_path: Path, commande: list[str]
+) -> None:
+    resultat = subprocess.run(
+        [sys.executable, *commande, "run", str(tmp_path / "absent.csv")],
+        cwd=RACINE_PROJET,
+        capture_output=True,
+    )
+    assert resultat.returncode == 2
+    # Vers un tube, la sortie est en UTF-8 (accents lisibles dans Git Bash).
+    assert "générez-en" in resultat.stderr.decode("utf-8")
 
 
 def test_main_generate(projet: Path, tmp_path: Path) -> None:

@@ -1,3 +1,4 @@
+# Environnement et caches
 .venv/
 __pycache__/
 *.pyc
@@ -5,13 +6,24 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .ipynb_checkpoints/
-data_input/generated/*
-!data_input/generated/.gitkeep
+
+# Réglages personnels d'éditeur
+.vscode/
+
+# Artefacts de `pip install -e .` / build
+*.egg-info/
+build/
+dist/
+
+# Application Streamlit : générée par notebooks/app_streamlit.ipynb (%%writefile)
+app_streamlit.py
+
+# Données produites à l'exécution (dossiers gardés par .gitkeep)
 data_temp/generated/*
 !data_temp/generated/.gitkeep
-data_output/*
-!data_output/.gitkeep
 data_temp/sample/*
 !data_temp/sample/.gitkeep
 data_temp/uploads/
 data_temp/streamlit.log
+data_output/*
+!data_output/.gitkeep

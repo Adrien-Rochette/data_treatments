@@ -12,18 +12,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .exceptions import ConfigError
 from .m3_analysis.ip_sets import load_blacklist
+from .utils import RACINE_PROJET
 
 logger = logging.getLogger(__name__)
 
-RACINE_PROJET = Path(__file__).resolve().parents[1]
 FICHIER_SETTINGS = RACINE_PROJET / "config" / "settings.json"
 
 SECTIONS_CONNUES = frozenset({"bruteforce", "regles", "paths"})
-
-
-class ConfigError(ValueError):
-    """settings.json absent, illisible ou avec une valeur invalide."""
 
 
 @dataclass(frozen=True)

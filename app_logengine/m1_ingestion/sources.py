@@ -4,17 +4,19 @@ import logging
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
-from .readers import FormatError, RawLine, is_supported, read_lines
+from ..exceptions import FormatError
+from ..models import RawLine, TextLine
+from .readers import is_supported, read_lines
 from .simulator import DOSSIER_ENTREE
-from .structurer import Bilan
+from .structurer import IngestionReport
 
 logger = logging.getLogger(__name__)
 
 
 def read_sources(
-    chemins: Iterable[str | Path], bilan: Bilan | None = None
-) -> Iterator[RawLine]:
-    """Enchaîne les lignes de plusieurs fichiers, chacun avec son propre en-tête.
+    chemins: Iterable[str | Path], bilan: IngestionReport | None = None
+) -> Iterator[RawLine | TextLine]:
+    """Enchaîne les lignes de plusieurs fichiers, chacun avec son propre format.
 
     Un fichier illisible (FormatError) est signalé puis sauté : les autres
     fichiers sont quand même lus. S'il est donné, le bilan garde ces erreurs.

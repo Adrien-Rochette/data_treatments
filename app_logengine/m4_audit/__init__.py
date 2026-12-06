@@ -2,8 +2,8 @@
 
 from .inspector import (
     MASQUE,
-    RapportAudit,
-    VariableAudit,
+    AuditedVariable,
+    AuditReport,
     audit_inspector,
     categorize,
     describe_variable,
@@ -17,8 +17,8 @@ from .inspector import (
 
 __all__ = [
     "MASQUE",
-    "RapportAudit",
-    "VariableAudit",
+    "AuditReport",
+    "AuditedVariable",
     "audit_inspector",
     "categorize",
     "describe_variable",

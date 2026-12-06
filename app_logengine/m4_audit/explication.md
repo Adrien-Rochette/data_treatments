@@ -2,7 +2,11 @@
 
 Rôle du module : prendre un **instantané des variables en mémoire** d'une portée,
 à partir de `globals()` et `locals()`, et l'exporter en JSON pour l'audit et le
-débogage.
+débogage. C'est la seconde partie du module 4 de l'énoncé, indépendante du moteur
+de règles (`m4_rules`).
+
+En ligne de commande : `python main.py audit` lance le pipeline puis écrit
+l'instantané dans `data_output/audit_*.json`.
 
 ## Utilisation
 
@@ -25,19 +29,20 @@ def analyse():
 |---|---|---|
 | `take_snapshot(globales, locales, *, contexte, **filtres)` | rapport complet des deux portées | `globals()`, `locals()`, `**kwargs` |
 | `snapshot_scope(portee, *, inclure_prives, categories)` | décrit chaque variable, triée par nom | `filter()` + `lambda`, `map()` |
-| `describe_variable(nom, valeur)` | catégorie, type, taille (`sys.getsizeof`), aperçu (`reprlib`) | |
+| `describe_variable(nom, valeur)` | catégorie, type, taille (`sys.getsizeof`), aperçu (`reprlib`) → `AuditedVariable` | |
 | `categorize(valeur)` | module / classe / generateur / fonction / appelable / donnee | `match-case` |
-| `summarize_scope(variables)` | nombre, taille cumulée, répartition par catégorie | `defaultdict` |
+| `is_sensitive(nom)` | vrai si le nom évoque un secret : la valeur est remplacée par `MASQUE` | |
+| `summarize_scope(variables)` | nombre, taille cumulée, répartition par catégorie → `ScopeSummary` | `defaultdict` |
 | `audit_inspector()` | auto-audit : `globals()` du module et `locals()` de la fonction | |
 | `export_json(rapport, chemin=None)` | écrit le rapport en JSON | |
 | `format_report(rapport)` | version lisible pour la console | f-strings |
 
-## Contenu du rapport
+## Contenu du rapport (`AuditReport`)
 
 ```json
 {
   "horodatage": "2026-12-03T14:00:00", "contexte": "analyse",
-  "python": "3.11.15", "plateforme": "Windows-11-...",
+  "python": "3.14.8", "plateforme": "Windows-11-...",
   "globals": [{"nom": "...", "categorie": "fonction", "type": "function",
                "taille_octets": 160, "apercu": "<function ...>"}],
   "locals":  [{"nom": "seuil", "categorie": "donnee", "type": "int", ...}],

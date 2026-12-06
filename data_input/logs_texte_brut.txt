@@ -1,0 +1,18 @@
+2026-12-01T09:00:00 INFO 192.168.1.10 alice connexion réussie
+2026-12-01T09:00:12 INFO 192.168.1.11 bob fichier lu : /srv/partage/budget.xlsx
+2026-12-01T09:00:40 WARNING 10.0.0.5 diane requête lente (2 300 ms)
+2026-12-01T09:01:00 ERROR 185.220.101.4 root échec de connexion
+2026-12-01T09:01:09 ERROR 185.220.101.4 root échec de connexion
+2026-12-01T09:01:21 ERROR 185.220.101.4 root échec de connexion
+2026-12-01T09:01:18 ERROR 185.220.101.4 root échec de connexion
+2026-12-01T09:01:33 ERROR 185.220.101.4 root échec de connexion
+2026-12-01T09:01:45 ERROR 185.220.101.4 root échec de connexion
+{"level": "ERROR", "code": 500, "ip": "192.168.1.12", "user": "charlie", "date": "2026-12-01T09:02:10"}
+{"level": "WARNING", "code": 429, "ip": "185.220.101.4", "date": "2026-12-01T09:02:30"}
+{"level": "CRITICAL", "code": 503, "date": "2026-12-01T09:03:00"}
+2026-12-01T09:03:30   info   192.168.1.10   Alice   déconnexion
+2026-12-01T09:04:00 FATAL 192.168.1.10 alice niveau de sévérité inconnu
+2026-12-01T09:04:30 INFO 999.1.1.1 bob adresse IP invalide
+ligne de texte libre, sans date ni niveau
+{"level": "ERROR", "code": 500, "date": "hier"}
+2026-12-01T09:05:00 INFO 192.168.1.11 bob connexion réussie

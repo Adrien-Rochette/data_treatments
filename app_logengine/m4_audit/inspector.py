@@ -23,7 +23,8 @@ from functools import partial
 from pathlib import Path
 from typing import Any, TypedDict
 
-RACINE_PROJET = Path(__file__).resolve().parents[2]
+from ..utils import RACINE_PROJET
+
 DOSSIER_SORTIE = RACINE_PROJET / "data_output"
 
 # Un nom contenant l'un de ces mots voit sa valeur masquée dans le rapport.
@@ -45,7 +46,7 @@ _APERCU.maxlist = _APERCU.maxtuple = _APERCU.maxset = _APERCU.maxdict = 6
 _APERCU.maxfrozenset = 6
 
 
-class VariableAudit(TypedDict):
+class AuditedVariable(TypedDict):
     """Description d'une variable présente dans une portée."""
 
     nom: str
@@ -55,7 +56,7 @@ class VariableAudit(TypedDict):
     apercu: str
 
 
-class ResumePortee(TypedDict):
+class ScopeSummary(TypedDict):
     """Chiffres clés d'une portée."""
 
     nombre: int
@@ -63,15 +64,15 @@ class ResumePortee(TypedDict):
     par_categorie: dict[str, int]
 
 
-class RapportAudit(TypedDict):
+class AuditReport(TypedDict):
     """Rapport complet, prêt à être exporté en JSON."""
 
     horodatage: str
     contexte: str
     python: str
     plateforme: str
-    globals: list[VariableAudit]
-    locals: list[VariableAudit]
+    globals: list[AuditedVariable]
+    locals: list[AuditedVariable]
     resume: dict[str, Any]
 
 
@@ -111,7 +112,7 @@ def _type_name(valeur: object) -> str:
     return f"{classe.__module__}.{classe.__qualname__}"
 
 
-def describe_variable(nom: str, valeur: object) -> VariableAudit:
+def describe_variable(nom: str, valeur: object) -> AuditedVariable:
     """Décrit une variable sans la modifier (aperçu tronqué, secrets masqués)."""
     try:
         taille = sys.getsizeof(valeur)
@@ -140,7 +141,7 @@ def snapshot_scope(
     *,
     inclure_prives: bool = False,
     categories: Collection[str] | None = None,
-) -> list[VariableAudit]:
+) -> list[AuditedVariable]:
     """Décrit les variables d'une portée (globals() ou locals()), triées par nom.
 
     - inclure_prives : garde aussi les noms commençant par « _ » ;
@@ -163,7 +164,7 @@ def snapshot_scope(
     ]
 
 
-def summarize_scope(variables: list[VariableAudit]) -> ResumePortee:
+def summarize_scope(variables: list[AuditedVariable]) -> ScopeSummary:
     """Nombre de variables, taille cumulée et répartition par catégorie."""
     par_categorie: defaultdict[str, int] = defaultdict(int)
     for variable in variables:
@@ -181,7 +182,7 @@ def take_snapshot(
     *,
     contexte: str = "",
     **filtres: Any,
-) -> RapportAudit:
+) -> AuditReport:
     """Instantané de deux portées : à appeler avec globals() et locals().
 
     Sans argument, les portées de la fonction appelante sont lues dans sa
@@ -226,13 +227,13 @@ def take_snapshot(
     }
 
 
-def audit_inspector() -> RapportAudit:
+def audit_inspector() -> AuditReport:
     """Auto-audit : globals() de ce module et locals() de cette fonction."""
     contexte = __name__
     return take_snapshot(globals(), locals(), contexte=contexte)
 
 
-def export_json(rapport: RapportAudit, chemin: str | Path | None = None) -> Path:
+def export_json(rapport: AuditReport, chemin: str | Path | None = None) -> Path:
     """Écrit le rapport en JSON et renvoie son chemin.
 
     Par défaut : data_output/audit_AAAAMMJJ_HHMMSS.json.
@@ -247,7 +248,7 @@ def export_json(rapport: RapportAudit, chemin: str | Path | None = None) -> Path
     return chemin
 
 
-def format_report(rapport: RapportAudit) -> str:
+def format_report(rapport: AuditReport) -> str:
     """Rapport lisible en console : une ligne par variable."""
     lignes = [
         f"Audit {rapport['contexte'] or '(sans contexte)'} — {rapport['horodatage']}"

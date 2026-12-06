@@ -3,31 +3,17 @@
 import ipaddress
 import json
 from datetime import datetime
-from typing import Any, TypedDict
+from typing import TypedDict
 
-from .readers import RawLine
+from ..exceptions import ParseError
+from ..models import SEVERITES, Payload, PayloadValue, RawLine
 
-SEVERITES = frozenset({"INFO", "WARNING", "ERROR", "CRITICAL"})
 FORMAT_DATE_FR = "%d/%m/%Y %H:%M:%S"
 
 # Colonnes qui ne sont PAS du payload (comparées en majuscules).
 COLONNES_CONNUES = frozenset(
     {"IDENTIFIANT", "ADRESSE_IP_SOURCE", "SEVERITE", "DATE", "PORT", "PROTOCOLE"}
 )
-
-# Valeur d'une colonne de payload : objet JSON ou texte brut.
-PayloadValue = dict[str, Any] | list[Any] | str
-Payload = dict[str, PayloadValue]
-
-
-class ParseError(Exception):
-    """Ligne invalide : garde le fichier, le numéro de ligne et la raison."""
-
-    def __init__(self, fichier: str, ligne: int, raison: str) -> None:
-        super().__init__(f"{fichier}, ligne {ligne} : {raison}")
-        self.fichier = fichier
-        self.ligne = ligne
-        self.raison = raison
 
 
 class ParsedLine(TypedDict):

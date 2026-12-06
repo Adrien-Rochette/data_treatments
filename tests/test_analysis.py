@@ -1,23 +1,24 @@
 """Tests du module 3 — analyse."""
 
+from collections import deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
 from app_logengine.m1_ingestion import list_input_files, read_sources, structure_stream
-from app_logengine.m2_pipeline import LogNormalise, run_pipeline
+from app_logengine.m2_pipeline import IP_INCONNUE, NormalizedLog, run_pipeline
 from app_logengine.m3_analysis import (
-    collect_ips,
+    NIVEAUX_ERREUR,
+    BruteforceTracker,
+    StreamStats,
     compare_ips,
-    count_by_level,
-    count_by_user,
     detect_bruteforce,
-    get_active_ips,
-    get_error_ips,
     is_login_failure,
     is_login_success,
     load_blacklist,
+    slide_window,
+    track_stats,
 )
 
 DEBUT = datetime(2026, 12, 1, 8, 0, 0)
@@ -32,8 +33,8 @@ def log(
     utilisateur: str = "root",
     severite: str = "INFO",
     payload: object = None,
-) -> LogNormalise:
-    """LogNormalise minimal, daté de DEBUT + secondes."""
+) -> NormalizedLog:
+    """NormalizedLog minimal, daté de DEBUT + secondes."""
     return {
         "identifiant": utilisateur,
         "severite": severite,
@@ -47,27 +48,32 @@ def log(
 
 def echecs(
     nombre: int, pas: int = 5, debut: int = 0, **champs: str
-) -> list[LogNormalise]:
+) -> list[NormalizedLog]:
     """Série de `nombre` échecs de connexion espacés de `pas` secondes."""
     return [log(debut + i * pas, payload=ECHEC, **champs) for i in range(nombre)]
 
 
-# --- counters.py ------------------------------------------------------------
+# --- stats.py : defaultdict et set en un seul passage ------------------------
 
-def test_count_by_level_et_by_user() -> None:
-    logs = [
-        log(severite="INFO", utilisateur="alice"),
-        log(severite="ERROR", utilisateur="bob"),
-        log(severite="ERROR", utilisateur="alice"),
-    ]
-    assert count_by_level(logs) == {"INFO": 1, "ERROR": 2}
-    assert count_by_user(logs) == {"alice": 2, "bob": 1}
+def stats_de(logs: list[NormalizedLog]) -> StreamStats:
+    """Statistiques d'une liste de logs, calculées par track_stats."""
+    stats = StreamStats()
+    for _ in track_stats(iter(logs), stats):
+        pass
+    return stats
 
 
-def test_compteurs_flux_vide_et_dict_simple() -> None:
-    resultat = count_by_level([])
-    assert resultat == {}
-    assert type(resultat) is dict  # pas de defaultdict qui fuit vers l'appelant
+def test_compteurs_par_niveau_et_par_utilisateur() -> None:
+    stats = stats_de(
+        [
+            log(severite="INFO", utilisateur="alice"),
+            log(severite="ERROR", utilisateur="bob"),
+            log(severite="ERROR", utilisateur="alice"),
+        ]
+    )
+    assert stats.par_niveau == {"INFO": 1, "ERROR": 2}
+    assert stats.par_utilisateur == {"alice": 2, "bob": 1}
+    assert stats.par_niveau["CRITICAL"] == 0  # defaultdict : pas de KeyError
 
 
 # --- ip_sets.py -------------------------------------------------------------
@@ -86,21 +92,25 @@ def test_load_blacklist(tmp_path: Path) -> None:
 
 
 def test_ips_actives_et_en_erreur() -> None:
-    logs = [
-        log(ip="10.0.0.1", severite="INFO"),
-        log(ip="10.0.0.2", severite="ERROR"),
-        log(ip="10.0.0.3", severite="CRITICAL"),
-        log(ip="10.0.0.2", severite="WARNING"),
-    ]
-    assert get_active_ips(logs) == {"10.0.0.1", "10.0.0.2", "10.0.0.3"}
-    assert get_error_ips(logs) == {"10.0.0.2", "10.0.0.3"}
-    assert collect_ips(iter(logs)) == (get_active_ips(logs), get_error_ips(logs))
+    stats = stats_de(
+        [
+            log(ip="10.0.0.1", severite="INFO"),
+            log(ip="10.0.0.2", severite="ERROR"),
+            log(ip="10.0.0.3", severite="CRITICAL"),
+            log(ip="10.0.0.2", severite="WARNING"),
+        ]
+    )
+    assert stats.ips_actives == {"10.0.0.1", "10.0.0.2", "10.0.0.3"}
+    assert stats.ips_erreur == {"10.0.0.2", "10.0.0.3"}
+    assert NIVEAUX_ERREUR == {"ERROR", "CRITICAL"}
 
 
-def test_collect_ips_lit_un_generateur_une_seule_fois() -> None:
-    flux = (entree for entree in [log(ip="1.1.1.1", severite="ERROR")])
-    actives, erreurs = collect_ips(flux)
-    assert actives == erreurs == {"1.1.1.1"}
+def test_ip_inconnue_comptee_sans_etre_une_ip_active() -> None:
+    stats = stats_de([log(ip=IP_INCONNUE, severite="CRITICAL"), log(ip="10.0.0.1")])
+    assert stats.total == 2
+    assert stats.par_niveau["CRITICAL"] == 1
+    assert stats.ips_actives == {"10.0.0.1"}
+    assert stats.ips_erreur == set()
 
 
 def test_compare_ips() -> None:
@@ -200,9 +210,48 @@ def test_series_separees_par_ip_et_utilisateur() -> None:
     assert list(detect_bruteforce(logs, max_failures=4)) == []
 
 
-def test_logs_non_chronologiques_reinitialisent() -> None:
+def test_retour_en_arriere_de_plus_d_une_fenetre_reinitialise() -> None:
+    # Ex. second fichier plus ancien que le premier : nouvelle série.
     logs = [*echecs(3, debut=100), *echecs(3, debut=0)]
     assert list(detect_bruteforce(logs, max_failures=5)) == []
+
+
+def test_leger_desordre_tolere() -> None:
+    # Deux sources fusionnées : un échec arrive avec quelques secondes de retard.
+    logs = [log(s, payload=ECHEC) for s in (0, 10, 20, 15, 30)]
+    (alerte,) = detect_bruteforce(logs, max_failures=5, window_seconds=60)
+    assert alerte["tentatives"] == 5
+    assert alerte["duree"] == 30.0  # la fenêtre reste triée
+
+
+def date(secondes: int) -> datetime:
+    return (DEBUT + timedelta(seconds=secondes)).replace(tzinfo=timezone.utc)
+
+
+def test_slide_window_while_else() -> None:
+    dates: deque[datetime] = deque()
+    assert slide_window(dates, date(0), 60)  # fenêtre vide : nouvelle série
+    assert not slide_window(dates, date(30), 60)  # break : la série continue
+    assert slide_window(dates, date(200), 60)  # tout vidé sans break : else
+    assert list(dates) == [date(200)]
+
+
+def test_purge_libere_les_couples_inactifs() -> None:
+    suivi = BruteforceTracker(max_failures=5, window_seconds=60, intervalle_purge=3)
+    for i in range(3):  # trois couples différents, un échec chacun
+        suivi.observe(log(i, ip=f"10.0.0.{i}", payload=ECHEC))
+    assert len(suivi.fenetres) == 3  # 3e log : purge, mais rien n'a expiré
+    suivi.observe(log(500))
+    suivi.observe(log(501))
+    suivi.observe(log(502))  # 6e log : purge à t = 502 s
+    assert len(suivi.fenetres) == 0
+
+
+def test_purge_sans_effet_sur_la_detection() -> None:
+    logs = [*echecs(4), *echecs(3, ip="9.9.9.9", debut=30), *echecs(5, debut=500)]
+    avec = BruteforceTracker(max_failures=5, intervalle_purge=2)
+    sans = BruteforceTracker(max_failures=5)
+    assert [avec.observe(x) for x in logs] == [sans.observe(x) for x in logs]
 
 
 def test_fuseaux_melanges() -> None:
@@ -227,7 +276,7 @@ def test_pipeline_complet_sur_data_input() -> None:
     if not fichiers:
         pytest.skip("aucun fichier dans data_input")
     logs = list(run_pipeline(structure_stream(read_sources(fichiers))))
-    assert sum(count_by_level(logs).values()) == len(logs)
-    actives, erreurs = collect_ips(logs)
-    assert erreurs <= actives
+    stats = stats_de(logs)
+    assert sum(stats.par_niveau.values()) == stats.total == len(logs)
+    assert stats.ips_erreur <= stats.ips_actives
     assert list(detect_bruteforce(logs))  # les jeux de test contiennent des attaques

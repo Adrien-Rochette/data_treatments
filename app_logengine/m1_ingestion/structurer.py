@@ -3,39 +3,25 @@
 import logging
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
-from datetime import datetime
-from typing import TypedDict
 
-from .parser import ParsedLine, ParseError, Payload, parse_line
-from .readers import FormatError, RawLine
+from ..exceptions import FormatError, ParseError
+from ..models import LogRecord, RawLine, TextLine
+from .parser import ParsedLine, parse_line
 
 logger = logging.getLogger(__name__)
-
-# (ip, port, protocole) et (fichier, numéro de ligne) : tuples immuables.
-Connexion = tuple[str, int | None, str | None]
-Source = tuple[str, int]
 
 # Nombre d'erreurs gardées en exemple dans le bilan (pour ne pas saturer la RAM).
 MAX_ERREURS_GARDEES = 20
 
 
-class LogRecord(TypedDict):
-    """Ligne de log structurée, transmise au module 2."""
-
-    identifiant: str
-    severite: str
-    horodatage: datetime
-    connexion: Connexion
-    payload: Payload
-    source: Source
-
-
 @dataclass
-class Bilan:
-    """Compteurs de lecture : lignes valides, invalides et quelques exemples."""
+class IngestionReport:
+    """Bilan de lecture : lignes valides, invalides, texte brut et exemples."""
 
     valides: int = 0
     invalides: int = 0
+    # Lignes de texte brut transmises telles quelles au routeur du module 2.
+    textes_bruts: int = 0
     erreurs: list[ParseError] = field(default_factory=list)
     # Fichiers entiers sautés par read_sources (extension, binaire, en-tête…).
     fichiers_ignores: list[FormatError] = field(default_factory=list)
@@ -54,12 +40,21 @@ def structure_line(ligne: ParsedLine) -> LogRecord:
 
 
 def structure_stream(
-    lignes: Iterable[RawLine], bilan: Bilan | None = None
-) -> Iterator[LogRecord]:
-    """Parse puis structure chaque ligne ; les invalides sont comptées et sautées."""
+    lignes: Iterable[RawLine | TextLine], bilan: IngestionReport | None = None
+) -> Iterator[LogRecord | TextLine]:
+    """Parse puis structure chaque ligne tabulaire, à la demande.
+
+    Les lignes invalides sont comptées dans le bilan puis sautées : le flux
+    continue. Les lignes de texte brut passent telles quelles : c'est le
+    routeur match-case du module 2 qui les interprète.
+    """
     if bilan is None:
-        bilan = Bilan()
+        bilan = IngestionReport()
     for brute in lignes:
+        if isinstance(brute, TextLine):
+            bilan.textes_bruts += 1
+            yield brute
+            continue
         try:
             ligne = parse_line(brute)
         except ParseError as erreur:

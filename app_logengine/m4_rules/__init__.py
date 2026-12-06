@@ -1,5 +1,7 @@
 """Module 4.1 — moteur de règles : apply_security_rules(*regles, **config)."""
 
+from ..exceptions import UnknownRuleError
+from ..models import Alert
 from .builtin import (
     make_alert,
     rule_blacklisted_ip,
@@ -7,19 +9,11 @@ from .builtin import (
     rule_critical,
     rule_error_flood,
 )
-from .engine import (
-    BilanRegles,
-    apply_security_rules,
-    load_rules_config,
-    resolve_rules,
-    rule_parameters,
-)
+from .engine import RulesReport, apply_security_rules, resolve_rules, rule_parameters
 from .registry import (
     REGLES,
-    Alerte,
-    Etat,
-    Regle,
-    RegleInconnueError,
+    Rule,
+    RuleState,
     get_rule,
     list_rules,
     register_rule,
@@ -29,15 +23,14 @@ from .registry import (
 
 __all__ = [
     "REGLES",
-    "Alerte",
-    "BilanRegles",
-    "Etat",
-    "Regle",
-    "RegleInconnueError",
+    "Alert",
+    "Rule",
+    "RuleState",
+    "RulesReport",
+    "UnknownRuleError",
     "apply_security_rules",
     "get_rule",
     "list_rules",
-    "load_rules_config",
     "make_alert",
     "register_rule",
     "resolve_rules",

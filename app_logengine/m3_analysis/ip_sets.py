@@ -1,26 +1,19 @@
-"""Ensembles d'adresses IP : actives, en erreur, et comparaison avec la blacklist."""
+"""Ensembles d'adresses IP : blacklist immuable et comparaison avec les IP actives.
+
+Les ensembles d'IP actives et d'IP en erreur sont construits au fil du flux
+par StreamStats (stats.py), en un seul passage.
+"""
 
 import ipaddress
 import logging
-from collections.abc import Iterable
 from pathlib import Path
-from typing import TypedDict
 
-from ..m1_ingestion.structurer import LogRecord
+from ..models import IpComparison, Severity
 
 logger = logging.getLogger(__name__)
 
-# Niveaux considérés comme des erreurs.
-NIVEAUX_ERREUR = frozenset({"ERROR", "CRITICAL"})
-
-
-class ComparaisonIPs(TypedDict):
-    """Résultat des quatre opérations d'ensembles entre IP actives et blacklist."""
-
-    union: set[str]
-    intersection: set[str]
-    difference: set[str]
-    difference_symetrique: set[str]
+# Niveaux considérés comme des erreurs : ERROR et CRITICAL.
+NIVEAUX_ERREUR = Severity.at_least(Severity.ERROR)
 
 
 def load_blacklist(chemin: str | Path) -> frozenset[str]:
@@ -43,33 +36,7 @@ def load_blacklist(chemin: str | Path) -> frozenset[str]:
     return frozenset(blacklist)
 
 
-def collect_ips(logs: Iterable[LogRecord]) -> tuple[set[str], set[str]]:
-    """Renvoie (IP actives, IP en erreur) en un seul passage sur le flux.
-
-    À préférer à get_active_ips puis get_error_ips sur un même générateur :
-    un générateur ne se lit qu'une fois, le second appel ne verrait plus rien.
-    """
-    actives: set[str] = set()
-    erreurs: set[str] = set()
-    for log in logs:
-        ip = log["connexion"][0]
-        actives.add(ip)
-        if log["severite"] in NIVEAUX_ERREUR:
-            erreurs.add(ip)
-    return actives, erreurs
-
-
-def get_active_ips(logs: Iterable[LogRecord]) -> set[str]:
-    """Ensemble des adresses IP présentes dans les logs."""
-    return {log["connexion"][0] for log in logs}
-
-
-def get_error_ips(logs: Iterable[LogRecord]) -> set[str]:
-    """Ensemble des adresses IP ayant généré au moins un ERROR ou CRITICAL."""
-    return {log["connexion"][0] for log in logs if log["severite"] in NIVEAUX_ERREUR}
-
-
-def compare_ips(actives: set[str], blacklist: frozenset[str]) -> ComparaisonIPs:
+def compare_ips(actives: set[str], blacklist: frozenset[str]) -> IpComparison:
     """Compare les IP actives avec la blacklist immuable.
 
     - union : toutes les IP connues (actives ou blacklistées) ;

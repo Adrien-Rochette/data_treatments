@@ -1,25 +1,24 @@
 """Tests du module 4.1 — moteur de règles."""
 
-import json
 from collections.abc import Iterator
 from datetime import datetime, timedelta
-from pathlib import Path
 
 import pytest
 
+from app_logengine.config import load_settings
+from app_logengine.exceptions import LogEngineError
 from app_logengine.m1_ingestion import list_input_files, read_sources, structure_stream
-from app_logengine.m2_pipeline import LogNormalise, run_pipeline
+from app_logengine.m2_pipeline import NormalizedLog, run_pipeline
 from app_logengine.m3_analysis import detect_bruteforce
 from app_logengine.m4_rules import (
     REGLES,
-    Alerte,
-    BilanRegles,
-    Etat,
-    RegleInconnueError,
+    Alert,
+    RulesReport,
+    RuleState,
+    UnknownRuleError,
     apply_security_rules,
     get_rule,
     list_rules,
-    load_rules_config,
     make_alert,
     register_rule,
     resolve_rules,
@@ -43,8 +42,8 @@ def log(
     utilisateur: str = "root",
     severite: str = "INFO",
     payload: object = None,
-) -> LogNormalise:
-    """LogNormalise minimal, daté de DEBUT + secondes."""
+) -> NormalizedLog:
+    """NormalizedLog minimal, daté de DEBUT + secondes."""
     return {
         "identifiant": utilisateur,
         "severite": severite,
@@ -58,7 +57,7 @@ def log(
 
 def echecs(
     nombre: int, pas: int = 5, debut: int = 0, **champs: str
-) -> list[LogNormalise]:
+) -> list[NormalizedLog]:
     """Série de `nombre` échecs de connexion espacés de `pas` secondes."""
     return [log(debut + i * pas, payload=ECHEC, **champs) for i in range(nombre)]
 
@@ -76,15 +75,17 @@ def test_regles_integrees_enregistrees() -> None:
 
 
 def test_regle_inconnue() -> None:
-    with pytest.raises(RegleInconnueError, match="inconnue"):
+    with pytest.raises(UnknownRuleError, match="inconnue") as erreur:
         get_rule("nexiste_pas")
-    with pytest.raises(KeyError):  # RegleInconnueError hérite de KeyError
+    assert "bruteforce" in str(erreur.value)  # le message liste les règles connues
+    with pytest.raises(KeyError):  # UnknownRuleError hérite de KeyError
         unregister_rule("nexiste_pas")
+    assert issubclass(UnknownRuleError, LogEngineError)
 
 
 def test_register_rule_decorateur_et_doublon() -> None:
     @register_rule
-    def rule_test_temporaire(entree: LogNormalise, etat: Etat, /) -> Alerte | None:
+    def rule_test_temporaire(entree: NormalizedLog, etat: RuleState, /) -> Alert | None:
         return None
 
     try:
@@ -92,8 +93,8 @@ def test_register_rule_decorateur_et_doublon() -> None:
         assert register_rule(rule_test_temporaire) is rule_test_temporaire  # idempotent
 
         def rule_test_temporaire_bis(
-            entree: LogNormalise, etat: Etat, /
-        ) -> Alerte | None:
+            entree: NormalizedLog, etat: RuleState, /
+        ) -> Alert | None:
             return None
 
         rule_test_temporaire_bis.__name__ = "rule_test_temporaire"
@@ -118,7 +119,7 @@ def test_rule_critical() -> None:
 
 def test_rule_blacklisted_ip_une_alerte_par_ip() -> None:
     blacklist = frozenset({"6.6.6.6"})
-    etat: Etat = {}
+    etat: RuleState = {}
     resultats = [
         rule_blacklisted_ip(log(ip=ip), etat, blacklist=blacklist)
         for ip in ("1.1.1.1", "6.6.6.6", "6.6.6.6")
@@ -130,7 +131,7 @@ def test_rule_blacklisted_ip_une_alerte_par_ip() -> None:
 
 
 def test_rule_error_flood_au_seuil() -> None:
-    etat: Etat = {}
+    etat: RuleState = {}
     resultats = [
         rule_error_flood(log(severite=niveau), etat, seuil_erreurs=3)
         for niveau in ("ERROR", "INFO", "CRITICAL", "ERROR", "ERROR")
@@ -138,8 +139,8 @@ def test_rule_error_flood_au_seuil() -> None:
     assert [r is not None for r in resultats] == [False, False, False, True, False]
 
 
-def _bruteforce(logs: list[LogNormalise], **config: int) -> list[Alerte]:
-    etat: Etat = {}
+def _bruteforce(logs: list[NormalizedLog], **config: int) -> list[Alert]:
+    etat: RuleState = {}
     return [
         alerte
         for entree in logs
@@ -156,6 +157,12 @@ def test_rule_bruteforce() -> None:
         _bruteforce([*echecs(4), log(25, payload=SUCCES), *echecs(4, debut=30)]) == []
     )
     assert len(_bruteforce([*echecs(5), *echecs(5, debut=500)])) == 2
+
+
+def test_rule_bruteforce_tolere_un_leger_desordre() -> None:
+    logs = [log(s, payload=ECHEC) for s in (0, 10, 20, 15, 30)]
+    (alerte,) = _bruteforce(logs, max_failures=5)
+    assert alerte["message"].startswith("5 échecs")
 
 
 def test_rule_bruteforce_meme_resultat_que_le_module_3() -> None:
@@ -177,7 +184,7 @@ def test_rule_bruteforce_meme_resultat_que_le_module_3() -> None:
 
 
 def test_resolve_rules() -> None:
-    def rule_maison(entree: LogNormalise, etat: Etat, /) -> Alerte | None:
+    def rule_maison(entree: NormalizedLog, etat: RuleState, /) -> Alert | None:
         return None
 
     assert [nom for nom, _ in resolve_rules()] == sorted(REGLES)
@@ -185,7 +192,7 @@ def test_resolve_rules() -> None:
     assert [nom for nom, _ in resolues] == ["critical", "maison", "maison#2"]
     with pytest.raises(TypeError):
         resolve_rules(42)  # type: ignore[arg-type]
-    with pytest.raises(RegleInconnueError):
+    with pytest.raises(UnknownRuleError):
         resolve_rules("inconnue")
 
 
@@ -197,7 +204,7 @@ def test_rule_parameters_par_introspection() -> None:
     }
     assert rule_parameters(rule_critical, config) == {}
 
-    def rule_tout(entree: LogNormalise, etat: Etat, /, **reste: object) -> None:
+    def rule_tout(entree: NormalizedLog, etat: RuleState, /, **reste: object) -> None:
         return None
 
     assert rule_parameters(rule_tout, config) == config
@@ -208,7 +215,7 @@ def test_rule_parameters_par_introspection() -> None:
 
 def test_apply_security_rules_fonctions_et_kwargs() -> None:
     logs = [*echecs(3, ip="6.6.6.6"), log(20, severite="CRITICAL")]
-    bilan = BilanRegles()
+    bilan = RulesReport()
     alertes = list(
         apply_security_rules(
             rule_bruteforce,
@@ -245,7 +252,7 @@ def test_apply_security_rules_avec_lambda() -> None:
 def test_apply_security_rules_est_paresseux() -> None:
     lus: list[int] = []
 
-    def flux() -> Iterator[LogNormalise]:
+    def flux() -> Iterator[NormalizedLog]:
         for i in range(3):
             lus.append(i)
             yield log(i, severite="CRITICAL")
@@ -257,15 +264,15 @@ def test_apply_security_rules_est_paresseux() -> None:
 
 
 def test_regles_verifiees_avant_le_parcours() -> None:
-    with pytest.raises(RegleInconnueError):
+    with pytest.raises(UnknownRuleError):
         apply_security_rules("inconnue", logs=[])  # sans list() : erreur immédiate
 
 
 def test_regle_fautive_desactivee_les_autres_continuent() -> None:
-    def rule_fragile(entree: LogNormalise, etat: Etat, /) -> Alerte | None:
+    def rule_fragile(entree: NormalizedLog, etat: RuleState, /) -> Alert | None:
         raise RuntimeError("boum")
 
-    bilan = BilanRegles()
+    bilan = RulesReport()
     logs = [log(i, severite="CRITICAL") for i in range(3)]
     alertes = list(
         apply_security_rules(rule_fragile, "critical", logs=logs, bilan=bilan)
@@ -275,7 +282,7 @@ def test_regle_fautive_desactivee_les_autres_continuent() -> None:
 
 
 def test_config_invalide_desactive_la_regle() -> None:
-    bilan = BilanRegles()
+    bilan = RulesReport()
     list(
         apply_security_rules("bruteforce", logs=echecs(2), bilan=bilan, max_failures=0)
     )
@@ -283,38 +290,9 @@ def test_config_invalide_desactive_la_regle() -> None:
 
 
 def test_parametre_inutilise_signale() -> None:
-    bilan = BilanRegles()
+    bilan = RulesReport()
     list(apply_security_rules("critical", logs=[], bilan=bilan, max_failure=3))
     assert bilan.parametres_inutilises == {"max_failure"}
-
-
-# --- engine.py : configuration -----------------------------------------------
-
-
-def test_load_rules_config(tmp_path: Path) -> None:
-    (tmp_path / "config").mkdir()
-    (tmp_path / "config" / "blacklist.txt").write_text("6.6.6.6\n", encoding="utf-8")
-    settings = tmp_path / "config" / "settings.json"
-    settings.write_text(
-        json.dumps(
-            {
-                "bruteforce": {"max_failures": 3, "window_seconds": 30},
-                "paths": {"blacklist": "config/blacklist.txt"},
-            }
-        ),
-        encoding="utf-8",
-    )
-    assert load_rules_config(settings) == {
-        "max_failures": 3,
-        "window_seconds": 30,
-        "blacklist": frozenset({"6.6.6.6"}),
-    }
-
-
-def test_load_rules_config_blacklist_absente(tmp_path: Path) -> None:
-    settings = tmp_path / "settings.json"
-    settings.write_text(json.dumps({"paths": {"blacklist": "absente.txt"}}), "utf-8")
-    assert load_rules_config(settings) == {"blacklist": frozenset()}
 
 
 # --- intégration M1 -> M2 -> M4 ---------------------------------------------
@@ -324,12 +302,12 @@ def test_moteur_sur_data_input() -> None:
     fichiers = list_input_files()
     if not fichiers:
         pytest.skip("aucun fichier dans data_input")
-    config = load_rules_config()
+    config = load_settings().rules_config()
 
-    def flux() -> Iterator[LogNormalise]:
+    def flux() -> Iterator[NormalizedLog]:
         return run_pipeline(structure_stream(read_sources(fichiers)))
 
-    bilan = BilanRegles()
+    bilan = RulesReport()
     alertes = list(apply_security_rules(logs=flux(), bilan=bilan, **config))
     assert bilan.erreurs == {}
     assert len(alertes) == bilan.total_alertes

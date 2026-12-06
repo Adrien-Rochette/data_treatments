@@ -1,7 +1,7 @@
 """Rapport : sortie console, JSON et CSV."""
 
 from .exporters import (
-    RapportAnalyse,
+    AnalysisReport,
     alert_row,
     build_report,
     export_report_json,
@@ -11,7 +11,7 @@ from .exporters import (
 )
 
 __all__ = [
-    "RapportAnalyse",
+    "AnalysisReport",
     "alert_row",
     "build_report",
     "export_report_json",

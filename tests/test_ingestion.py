@@ -7,10 +7,12 @@ from pathlib import Path
 
 import pytest
 
+from app_logengine.exceptions import ConfigError
 from app_logengine.m1_ingestion import (
-    Bilan,
     FormatError,
+    IngestionReport,
     ParseError,
+    TextLine,
     list_input_files,
     parse_line,
     read_lines,
@@ -19,7 +21,7 @@ from app_logengine.m1_ingestion import (
     simulator,
     structure_stream,
 )
-from app_logengine.m1_ingestion.readers import detect_delimiter
+from app_logengine.m1_ingestion.readers import detect_delimiter, detect_encoding
 
 EN_TETE = "IDENTIFIANT;PAYLOAD;adresse_ip_source;SEVERITE;DATE"
 
@@ -122,7 +124,7 @@ def test_read_sources_saute_les_fichiers_illisibles(tmp_path: Path) -> None:
     word = tmp_path / "c.docx"
     word.write_bytes(b"PK\x03\x04binaire")
     d = ecrire(tmp_path / "d.txt", EN_TETE, ligne)
-    bilan = Bilan()
+    bilan = IngestionReport()
     lignes = list(read_sources([a, json_, word, d], bilan))
     assert [(f, n) for f, n, _ in lignes] == [("a.csv", 2), ("d.txt", 2)]
     assert [e.fichier for e in bilan.fichiers_ignores] == ["b.json", "c.docx"]
@@ -191,6 +193,52 @@ def test_read_lines_encodages(tmp_path: Path, encodage: str) -> None:
     ((_, _, contenu),) = read_lines(chemin)
     assert contenu["IDENTIFIANT"] == "hélène"
     assert contenu["PAYLOAD"] == "déjà vu €"
+
+
+def test_encodage_detecte_sur_le_debut_seulement(tmp_path: Path) -> None:
+    # Début UTF-8 (pur ASCII sur plus de 64 Ko), puis une ligne en cp1252 :
+    # elle est décodée par le gestionnaire de repli, le fichier est lu une fois.
+    chemin = tmp_path / "melange.csv"
+    debut = f"{EN_TETE}\n" + "alice;ok;10.0.0.1;INFO;2026-11-27T10:00:00\n" * 2000
+    fin = "hélène;déjà vu;10.0.0.2;INFO;2026-11-27T10:00:01\n".encode("cp1252")
+    chemin.write_bytes(debut.encode("utf-8") + fin)
+    assert detect_encoding(chemin) == "utf-8-sig"
+    *_, (_, _, contenu) = read_lines(chemin)
+    assert contenu["IDENTIFIANT"] == "hélène"
+    assert contenu["PAYLOAD"] == "déjà vu"
+
+
+# --- fichiers de texte brut (.txt sans en-tête) ------------------------------
+
+
+TEXTE = "2026-12-01T09:00:00 INFO 10.0.0.1 alice connexion réussie"
+JSON_ENONCE = '{"level": "ERROR", "code": 500}'
+
+
+def test_txt_texte_brut_produit_des_textline(tmp_path: Path) -> None:
+    chemin = ecrire(tmp_path / "syslog.txt", TEXTE, "", JSON_ENONCE, "texte libre")
+    lignes = list(read_lines(chemin))
+    assert lignes == [
+        TextLine("syslog.txt", 1, TEXTE),
+        TextLine("syslog.txt", 3, JSON_ENONCE),  # la ligne vide est sautée
+        TextLine("syslog.txt", 4, "texte libre"),  # le module 2 décidera
+    ]
+    assert all(isinstance(ligne, tuple) for ligne in lignes)  # même forme que RawLine
+
+
+def test_csv_commencant_par_une_date_reste_refuse(tmp_path: Path) -> None:
+    # Le texte brut n'est accepté que dans un .txt : un .csv doit avoir un en-tête.
+    chemin = ecrire(tmp_path / "sans_en_tete.csv", TEXTE)
+    with pytest.raises(FormatError, match="IDENTIFIANT"):
+        next(read_lines(chemin))
+
+
+def test_structure_stream_laisse_passer_le_texte_brut(tmp_path: Path) -> None:
+    chemin = ecrire(tmp_path / "syslog.txt", TEXTE)
+    bilan = IngestionReport()
+    (sortie,) = structure_stream(read_lines(chemin), bilan)
+    assert isinstance(sortie, TextLine)
+    assert (bilan.valides, bilan.invalides, bilan.textes_bruts) == (0, 0, 1)
 
 
 def test_list_input_files_vide_ne_simule_rien(tmp_path: Path) -> None:
@@ -295,7 +343,7 @@ def test_structure_stream_compte_et_continue(tmp_path: Path) -> None:
         "charlie;ok;10.0.0.3",  # valeurs manquantes
         "diane;ok;10.0.0.4;ERROR;27/11/2026 10:00:03",
     )
-    bilan = Bilan()
+    bilan = IngestionReport()
     gen = structure_stream(read_lines(chemin), bilan)
     assert inspect.isgenerator(gen)
     identifiants = [record["identifiant"] for record in gen]
@@ -332,7 +380,7 @@ def test_simulate_reproductible(tmp_path: Path) -> None:
 
 def test_simulate_contenu_varie(tmp_path: Path) -> None:
     chemin = simulate(3000, 3, tmp_path / "data_temp", tmp_path / "data_input")
-    bilan = Bilan()
+    bilan = IngestionReport()
     records = list(structure_stream(read_lines(chemin), bilan))
     assert bilan.valides > 0 and bilan.invalides > 0
     payloads = [r["payload"]["PAYLOAD"] for r in records]
@@ -371,5 +419,5 @@ def test_simulate_saute_les_en_tetes_invalides(tmp_path: Path) -> None:
 
 
 def test_simulate_refuse_data_input(tmp_path: Path) -> None:
-    with pytest.raises(ValueError, match="data_input"):
+    with pytest.raises(ConfigError, match="data_input"):
         simulate(10, 1, tmp_path / "data_input", tmp_path / "data_input")
